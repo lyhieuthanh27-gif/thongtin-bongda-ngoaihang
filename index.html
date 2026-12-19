@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PITCH247 — Cổng Thông Tin Bóng Đá Thế Giới, AI Dự Đoán & Đấu Trường 3v3</title>
+  <meta name="description" content="Cổng thông tin bóng đá thế giới 24/7: BXH full 5 giải VĐQG châu Âu & V-League, lịch thi đấu 42+ trận, đếm ngược EURO 2028 & World Cup 2030, AI dự đoán vô địch & vua phá lưới, đấu trường 3v3." />
+  <meta name="theme-color" content="#10b981" />
+
+  <!-- Open Graph / Zalo & Facebook Share Cards -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://pitch247.netlify.app/" />
+  <meta property="og:title" content="PITCH247 — Cổng Thông Tin Bóng Đá Thế Giới, AI Dự Đoán & Đấu Trường 3v3" />
+  <meta property="og:description" content="Theo dõi BXH Full mùa 2026/27, lịch thi đấu 42+ trận tâm điểm, mô phỏng AI Monte Carlo 10.000 mùa giải & trải nghiệm game bóng đá 3 chế độ 60FPS." />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&h=630&q=85" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="PITCH247" />
+  <meta property="og:locale" content="vi_VN" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PITCH247 — Cổng Thông Tin Bóng Đá Thế Giới, AI Dự Đoán & Đấu Trường 3v3" />
+  <meta name="twitter:description" content="BXH Full 5 giải lớn châu Âu, AI dự đoán Vô địch & Vua phá lưới, Đấu trường 3v3 & Phòng Phân Tích chiến thuật." />
+  <meta name="twitter:image" content="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&h=630&q=85" />
+
+  <!-- Inline SVG Favicon (Neon Green Football + Lightning) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050811'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2310b981' stroke-width='4'/%3E%3Cpolygon points='32,18 42,25 38,37 26,37 22,25' fill='%2310b981' fill-opacity='0.28' stroke='%2310b981' stroke-width='2'/%3E%3Cpath d='M36 8L22 34h10l-4 22 16-28H34l2-20z' fill='%2334d399'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #060b16;
+      --bg-card: #0f172a;
+      --bg-elevated: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(148, 163, 184, 0.16);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --radius: 16px;
+      --pad: 18px;
+      --font-scale: 1;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-size: calc(14px * var(--font-scale));
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.stadium-glow {
+      background-image:
+        radial-gradient(circle at 12% 0%, var(--accent-soft), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.1), transparent 36%);
+      background-attachment: fixed;
+    }
+
+    .t-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+    .t-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: calc(var(--radius) * 0.78);
+    }
+    .t-pad { padding: var(--pad); }
+    .t-muted { color: var(--text-muted); }
+    .t-accent { color: var(--accent); }
+    .t-bg-accent { background-color: var(--accent); color: #041019; }
+    .t-bg-accent-soft { background-color: var(--accent-soft); color: var(--accent); }
+    .t-border-accent { border-color: var(--accent); }
+    .glass-bar { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+    /* Live Ticker */
+    @keyframes tickerMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerMove 38s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot { animation: pulseDot 1.4s infinite; }
+
+    .super-match-card {
+      box-shadow: 0 0 0 1px var(--accent), 0 10px 30px -10px var(--accent-soft);
+    }
+
+    /* Game Canvas */
+    #arena-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: calc(var(--radius) * 0.85);
+      touch-action: none;
+      background: #14532d;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 99px; }
+  </style>
+</head>
+<body class="stadium-glow min-h-screen flex flex-col">
+
+  <!-- ==================== 1. LIVE SCORE TICKER ==================== -->
+  <div id="live-ticker-bar" class="w-full border-b overflow-hidden py-1.5 text-xs" style="background: var(--bg-card); border-color: var(--border-color);">
+    <div id="live-ticker-track" class="ticker-track gap-6 px-4"></div>
+  </div>
+
+  <!-- ==================== 2. STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 border-b glass-bar" style="background: rgba(6, 11, 22, 0.84); border-color: var(--border-color);">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5">
+      <div class="flex items-center justify-between gap-2 py-2.5">
+        <!-- Brand Logo (5 clicks opens Disguised Lab) -->
+        <button id="brand-logo-btn" type="button" class="flex items-center gap-2 shrink-0 text-left group">
+          <div class="w-9 h-9 rounded-xl t-bg-accent flex items-center justify-center font-black text-lg shadow-lg group-hover:scale-105 transition-transform">⚽</div>
+          <div>
+            <div class="font-black text-base sm:text-lg tracking-tight leading-none">PITCH<span class="t-accent">247</span></div>
+            <div class="text-[10px] t-muted font-semibold tracking-wider uppercase">Football Portal</div>
+          </div>
+        </button>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden xl:flex items-center gap-1">
+          <button data-view="home" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all">🏠 Trang chủ</button>
+          <button data-view="leagues" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all">🏆 BXH & Giải đấu</button>
+          <button data-view="fixtures" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all">📅 Lịch thi đấu</button>
+          <button data-view="tournaments" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all">🌍 EURO & WC</button>
+          <button data-view="game" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all">⚽ Game Đá Bóng</button>
+          <button data-view="ai" class="nav-btn px-3 py-2 rounded-xl text-xs font-extrabold transition-all">🤖 AI Dự Đoán</button>
+          <button data-view="lab" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all">📊 Phòng Phân Tích</button>
+        </nav>
+
+        <!-- Search + Header Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-1 xl:flex-initial justify-end max-w-md">
+          <div class="relative flex-1 sm:w-40 md:w-48">
+            <input id="global-search" type="text" placeholder="Tìm CLB, trận đấu..." autocomplete="off"
+              class="w-full pl-8 pr-3 py-2 text-xs rounded-xl t-elevated focus:outline-none focus:ring-2"
+              style="--tw-ring-color: var(--accent);" />
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs t-muted pointer-events-none">🔍</span>
+          </div>
+
+          <button id="open-analytics-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold t-elevated hover:opacity-90 shrink-0" title="Thống kê truy cập & Đánh giá">
+            <span>📊</span>
+            <span class="hidden md:inline">Thống kê</span>
+            <span id="hdr-eng-badge" class="px-1.5 py-0.5 rounded-md text-[10px] font-black t-bg-accent">0</span>
+          </button>
+
+          <button id="open-theme-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold t-elevated hover:opacity-90 shrink-0" title="Tùy biến giao diện">
+            <span>🎨</span>
+            <span class="hidden sm:inline">Giao diện</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile / Tablet Nav -->
+      <div class="flex xl:hidden items-center gap-1 pb-2.5 overflow-x-auto">
+        <button data-view="home" class="nav-btn-m px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">🏠 Trang chủ</button>
+        <button data-view="leagues" class="nav-btn-m px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">🏆 BXH Full</button>
+        <button data-view="fixtures" class="nav-btn-m px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">📅 Lịch Đấu</button>
+        <button data-view="tournaments" class="nav-btn-m px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">🌍 EURO & WC</button>
+        <button data-view="game" class="nav-btn-m px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">⚽ Game Đá Bóng</button>
+        <button data-view="ai" class="nav-btn-m px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap">🤖 AI Dự Đoán</button>
+        <button data-view="lab" class="nav-btn-m px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">📊 Phòng Phân Tích</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 3. MAIN CONTENT ==================== -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-5 flex-1 space-y-6">
+
+    <!-- ==================== VIEW 1: TRANG CHỦ ==================== -->
+    <section id="view-home" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="t-card overflow-hidden relative">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-7 t-pad sm:p-7 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full t-bg-accent-soft text-xs font-extrabold">
+                <span class="w-2 h-2 rounded-full t-bg-accent live-dot"></span>
+                <span>MÙA GIẢI 2026/27 • TRỰC TIẾP 24/7</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-black leading-tight">
+                Đỉnh Cao Bóng Đá Thế Giới: <span class="t-accent">5 Giải VĐQG</span>, AI Dự Đoán & Đấu Trường 3v3
+              </h1>
+              <p class="text-xs sm:text-sm t-muted leading-relaxed">
+                Cập nhật bảng xếp hạng đầy đủ 100% CLB châu Âu & V-League, 42+ trận đấu tâm điểm, đếm ngược EURO 2028 – World Cup 2030 và mô phỏng AI 10.000 mùa giải.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="switchView('leagues')" class="px-4 py-2.5 rounded-xl text-xs font-black t-bg-accent hover:opacity-90">🏆 Xem BXH Full</button>
+              <button onclick="switchView('ai')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white hover:bg-purple-500">🤖 AI Dự Đoán Vô Địch</button>
+              <button onclick="switchView('game')" class="px-4 py-2.5 rounded-xl text-xs font-bold t-elevated hover:opacity-90">⚽ Vào Đấu Trường 3v3</button>
+            </div>
+          </div>
+          <div class="lg:col-span-5 relative min-h-[210px] bg-slate-900">
+            <img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=80"
+              onerror="this.src='https://placehold.co/900x500/0f172a/10b981?text=PITCH247+STADIUM'"
+              alt="Stadium" class="w-full h-full object-cover opacity-85" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent flex items-end p-4">
+              <div class="text-white space-y-0.5">
+                <div class="text-[11px] font-bold text-emerald-400 uppercase">Tiêu điểm cuối tuần</div>
+                <div class="font-black text-sm sm:text-base">Arsenal vs Liverpool • El Clásico • Der Klassiker</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Highlighted Super Matches -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+            <span class="w-1.5 h-6 rounded-full t-bg-accent"></span>
+            🔥 Trận Cầu Tâm Điểm (Super Matches)
+          </h2>
+          <button onclick="switchView('fixtures')" class="text-xs font-bold t-accent hover:underline">Xem 42+ trận →</button>
+        </div>
+        <div id="home-super-matches" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Main Grid: News + Fixtures Preview (Left 2 cols) | Live Visitor Widget + Quick Poll (Right 1 col) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 space-y-5">
+          <div class="space-y-3">
+            <h2 class="text-lg font-black flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-amber-500"></span>
+              Tin Tức Bóng Đá Nổi Bật
+            </h2>
+            <div id="home-news-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div class="t-card t-pad space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-black text-sm sm:text-base">📅 Lịch Thi Đấu Cuối Tuần</h3>
+              <button onclick="switchView('fixtures')" class="text-xs font-bold t-accent hover:underline">Tất cả lịch đấu →</button>
+            </div>
+            <div id="home-weekend-fixtures" class="divide-y" style="border-color: var(--border-color);"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="space-y-4">
+          <!-- LIVE VISITOR & ATTRACTIVENESS WIDGET -->
+          <div class="t-card t-pad space-y-3 border-t-2 t-border-accent">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5 text-xs font-black uppercase t-accent">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                <span>Theo Dõi Trực Tiếp</span>
+              </div>
+              <button onclick="openAnalyticsModal()" class="text-[11px] font-bold t-accent hover:underline">Chi tiết & 5★ →</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-xl t-elevated">
+                <div class="text-[10px] t-muted">Truy cập</div>
+                <div id="sb-visits" class="font-black text-sm">1</div>
+              </div>
+              <div class="p-2.5 rounded-xl t-elevated">
+                <div class="text-[10px] t-muted">Ở lại</div>
+                <div id="sb-time" class="font-black text-sm t-accent">00:00</div>
+              </div>
+              <div class="p-2.5 rounded-xl t-elevated">
+                <div class="text-[10px] t-muted">Tương tác</div>
+                <div id="sb-actions" class="font-black text-sm text-sky-400">0</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl t-elevated">
+              <div>
+                <div class="text-[10px] t-muted uppercase font-bold">Điểm Thu Hút</div>
+                <div id="sb-eng-label" class="text-xs font-extrabold">Mới ghé thăm</div>
+              </div>
+              <div class="text-right">
+                <span id="sb-eng-score" class="text-xl font-black text-amber-400">0</span><span class="text-[10px] t-muted">/100</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK FAN POLL -->
+          <div class="t-card t-pad space-y-3">
+            <div class="text-xs font-black uppercase text-sky-400">🗳️ Bình Chọn Nhanh</div>
+            <div class="font-extrabold text-sm">Đội nào sẽ vô địch Champions League 2026/27?</div>
+            <div id="quick-poll-options" class="space-y-2"></div>
+          </div>
+
+          <!-- MINI AI CARD -->
+          <div class="t-card t-pad space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase text-purple-400">🤖 AI Dự Đoán Nhanh</span>
+              <button onclick="switchView('ai')" class="text-[11px] font-bold t-accent hover:underline">Mở AI →</button>
+            </div>
+            <div class="p-3 rounded-xl t-elevated text-xs space-y-1.5">
+              <div class="flex justify-between font-bold"><span>🏴󠁧󠁢󠁥󠁮󠁧󠁿 Ngoại hạng Anh:</span><span class="t-accent">Arsenal (41%)</span></div>
+              <div class="flex justify-between font-bold"><span>🇪🇸 La Liga:</span><span class="text-sky-400">Barcelona (45%)</span></div>
+              <div class="flex justify-between font-bold"><span>👟 Chiếc Giày Vàng:</span><span class="text-amber-400">E. Haaland (33 bàn)</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: BXH & GIẢI ĐẤU ==================== -->
+    <section id="view-leagues" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-black uppercase t-accent">Full Bảng Xếp Hạng 2026/27</span>
+          <h1 class="text-2xl sm:text-3xl font-black">🏆 Trung Tâm 5 Giải Lớn & Giải Mở Rộng</h1>
+        </div>
+        <button id="open-manage-leagues-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-black t-bg-accent hover:opacity-90 shrink-0">
+          + Quản lý giải đấu (6 giải thêm)
+        </button>
+      </div>
+
+      <!-- League Tabs -->
+      <div id="league-tabs-bar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+      <!-- Controls: Search + Sort -->
+      <div class="t-card t-pad space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div id="league-header-info" class="font-black text-base sm:text-lg"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="club-filter-input" type="text" placeholder="Lọc tên CLB..." class="px-3 py-2 rounded-xl text-xs t-elevated focus:outline-none" oninput="renderStandingsTable()" />
+            <select id="club-sort-select" class="px-3 py-2 rounded-xl text-xs font-bold t-elevated focus:outline-none" onchange="renderStandingsTable()">
+              <option value="pts">Sắp xếp: Điểm số</option>
+              <option value="gd">Sắp xếp: Hiệu số (HS)</option>
+              <option value="gf">Sắp xếp: Bàn thắng (BT)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="t-muted border-b text-[11px] uppercase" style="border-color: var(--border-color);">
+                <th class="py-2.5 px-2">#</th>
+                <th class="py-2.5 px-2">Câu Lạc Bộ</th>
+                <th class="py-2.5 px-2 text-center">Trận</th>
+                <th class="py-2.5 px-2 text-center">T</th>
+                <th class="py-2.5 px-2 text-center">H</th>
+                <th class="py-2.5 px-2 text-center">B</th>
+                <th class="py-2.5 px-2 text-center hidden sm:table-cell">BT</th>
+                <th class="py-2.5 px-2 text-center hidden sm:table-cell">BB</th>
+                <th class="py-2.5 px-2 text-center">HS</th>
+                <th class="py-2.5 px-2 text-center font-black">Điểm</th>
+                <th class="py-2.5 px-2 text-center hidden md:table-cell">Phong độ</th>
+              </tr>
+            </thead>
+            <tbody id="standings-tbody" class="divide-y" style="border-color: var(--border-color);"></tbody>
+          </table>
+        </div>
+
+        <!-- Legend -->
+        <div id="standings-legend" class="flex flex-wrap gap-4 pt-2 text-[11px] t-muted"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LỊCH THI ĐẤU (42+ TRẬN) ==================== -->
+    <section id="view-fixtures" class="hidden space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-black uppercase t-accent">42+ Trận Đấu Toàn Cầu</span>
+          <h1 class="text-2xl sm:text-3xl font-black">📅 Lịch Thi Đấu & Match Center</h1>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="fix-league-filter" class="px-3 py-2 rounded-xl text-xs font-bold t-elevated" onchange="renderFixturesView()">
+            <option value="all">Tất cả giải đấu</option>
+            <option value="epl">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Ngoại hạng Anh</option>
+            <option value="laliga">🇪🇸 La Liga</option>
+            <option value="seriea">🇮🇹 Serie A</option>
+            <option value="bundesliga">🇩🇪 Bundesliga</option>
+            <option value="ligue1">🇫🇷 Ligue 1</option>
+            <option value="ucl">⭐ Champions League</option>
+            <option value="vleague">🇻🇳 V-League 1</option>
+          </select>
+          <select id="fix-status-filter" class="px-3 py-2 rounded-xl text-xs font-bold t-elevated" onchange="renderFixturesView()">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="super">🔥 Tâm điểm (Super Match)</option>
+            <option value="upcoming">⏳ Sắp diễn ra</option>
+            <option value="finished">✅ Đã kết thúc</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="fixtures-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: EURO 2028 & WORLD CUP 2030 ==================== -->
+    <section id="view-tournaments" class="hidden space-y-6">
+      <div>
+        <span class="text-xs font-black uppercase text-sky-400">Hành Trình Các Giải Đấu Lớn</span>
+        <h1 class="text-2xl sm:text-3xl font-black">🌍 Chuyên Trang EURO 2028 & FIFA World Cup 2030</h1>
+      </div>
+
+      <!-- Dual Countdowns -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="t-card t-pad space-y-4 border-t-4 border-sky-500">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[11px] font-black">09/06/2028</span>
+              <h2 class="text-xl font-black mt-1">🏆 UEFA EURO 2028</h2>
+              <p class="text-xs t-muted">Đồng chủ nhà: Vương quốc Anh & CH Ireland (9 SVĐ)</p>
+            </div>
+            <span class="text-3xl">🇬🇧🇮🇪</span>
+          </div>
+          <div id="cd-euro" class="grid grid-cols-4 gap-2 text-center"></div>
+        </div>
+
+        <div class="t-card t-pad space-y-4 border-t-4 border-amber-500">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-black">08/06/2030 • KỶ NIỆM 100 NĂM</span>
+              <h2 class="text-xl font-black mt-1">🌍 FIFA World Cup 2030</h2>
+              <p class="text-xs t-muted">Chủ nhà: Tây Ban Nha, Bồ Đào Nha, Ma-rốc + 3 trận mở màn Nam Mỹ</p>
+            </div>
+            <span class="text-3xl">🇪🇸🇵🇹🇲🇦</span>
+          </div>
+          <div id="cd-wc" class="grid grid-cols-4 gap-2 text-center"></div>
+        </div>
+      </div>
+
+      <!-- WC 2026 Recap -->
+      <div class="t-card t-pad flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-l-4 t-border-accent">
+        <div class="space-y-1">
+          <div class="text-xs font-black uppercase t-accent">Tổng Kết ĐKVĐ World Cup 2026</div>
+          <h3 class="text-lg font-black">🇪🇸 Tây Ban Nha lên ngôi vô địch World Cup 2026 tại Bắc Mỹ</h3>
+          <p class="text-xs t-muted">La Roja đăng quang thuyết phục với thế hệ vàng Lamine Yamal – Pedri – Rodri, tạo đà hướng tới cú ăn ba lịch sử tại EURO 2028 & World Cup 2030 trên sân nhà.</p>
+        </div>
+        <button onclick="switchView('ai')" class="px-4 py-2 rounded-xl text-xs font-black t-bg-accent shrink-0">Xem AI dự đoán 2028/2030 →</button>
+      </div>
+
+      <!-- 9 EURO 2028 Stadiums -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-black">🏟️ 9 Sân Vận Động Đăng Cai EURO 2028</h3>
+        <div id="euro-stadiums-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- WC 2030 Format -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="t-card t-pad space-y-1.5">
+          <div class="text-lg font-black text-amber-400">6 Quốc Gia • 3 Châu Lục</div>
+          <p class="text-xs t-muted">Lần đầu tiên trong lịch sử World Cup diễn ra trên 3 châu lục: Châu Âu (Tây Ban Nha, Bồ Đào Nha), Châu Phi (Ma-rốc) và Nam Mỹ (Uruguay, Argentina, Paraguay).</p>
+        </div>
+        <div class="t-card t-pad space-y-1.5">
+          <div class="text-lg font-black t-accent">48 Đội • 104 Trận Đấu</div>
+          <p class="text-xs t-muted">Duy trì thể thức 12 bảng đấu (4 đội/bảng), chọn 32 đội vào vòng loại trực tiếp đầy kịch tính.</p>
+        </div>
+        <div class="t-card t-pad space-y-1.5">
+          <div class="text-lg font-black text-sky-400">Khai Mạc Tại Estadio Centenario</div>
+          <p class="text-xs t-muted">Trận mở màn kỷ niệm 100 năm World Cup diễn ra tại Montevideo (Uruguay) — nơi tổ chức kỳ World Cup đầu tiên năm 1930.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: GAME ĐÁ BÓNG (3 MODES) ==================== -->
+    <section id="view-game" class="hidden space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-black uppercase t-accent">HTML5 Canvas 60FPS • Web Audio</span>
+          <h1 class="text-2xl sm:text-3xl font-black">⚽ PITCH247 Striker Arena</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setGameMode('match3v3')" id="gm-btn-match3v3" class="px-3.5 py-2 rounded-xl text-xs font-extrabold t-bg-accent">⚡ 3v3 Real-Time</button>
+          <button onclick="setGameMode('freekick')" id="gm-btn-freekick" class="px-3.5 py-2 rounded-xl text-xs font-extrabold t-elevated">🎯 Đá Phạt Hàng Rào</button>
+          <button onclick="setGameMode('penalty')" id="gm-btn-penalty" class="px-3.5 py-2 rounded-xl text-xs font-extrabold t-elevated">🥅 Luân Lưu 11m Kép</button>
+          <button id="toggle-sound-btn" onclick="toggleGameSound()" class="px-3 py-2 rounded-xl text-xs font-bold t-elevated">🔊 Âm thanh</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-9 t-card p-3 sm:p-4 space-y-3">
+          <!-- HUD -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-2 py-2 rounded-xl t-elevated text-xs font-bold">
+            <div id="arena-hud-left" class="flex items-center gap-3">
+              <span class="text-emerald-400">BẠN <strong id="g-score-you" class="text-base">0</strong></span>
+              <span>-</span>
+              <span class="text-rose-400"><strong id="g-score-ai" class="text-base">0</strong> AI</span>
+            </div>
+            <div id="arena-hud-mid" class="px-3 py-1 rounded-lg bg-slate-900 text-amber-400 font-black">90s</div>
+            <div id="arena-hud-right" class="flex items-center gap-2">
+              <span id="g-status-text" class="t-accent">Sẵn sàng thi đấu!</span>
+              <button onclick="resetCurrentGame()" class="px-2.5 py-1 rounded-lg t-bg-accent text-[11px] font-black">Chơi lại</button>
+            </div>
+          </div>
+
+          <!-- Canvas -->
+          <div class="relative w-full">
+            <canvas id="arena-canvas" width="840" height="460"></canvas>
+          </div>
+
+          <!-- Mode-specific controls below canvas -->
+          <div id="controls-3v3" class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex items-center gap-1.5">
+              <button onmousedown="keys['ArrowLeft']=true" onmouseup="keys['ArrowLeft']=false" ontouchstart="keys['ArrowLeft']=true" ontouchend="keys['ArrowLeft']=false" class="w-11 h-11 rounded-xl t-elevated font-black text-base active:scale-95">◀</button>
+              <div class="flex flex-col gap-1.5">
+                <button onmousedown="keys['ArrowUp']=true" onmouseup="keys['ArrowUp']=false" ontouchstart="keys['ArrowUp']=true" ontouchend="keys['ArrowUp']=false" class="w-11 h-11 rounded-xl t-elevated font-black text-base active:scale-95">▲</button>
+                <button onmousedown="keys['ArrowDown']=true" onmouseup="keys['ArrowDown']=false" ontouchstart="keys['ArrowDown']=true" ontouchend="keys['ArrowDown']=false" class="w-11 h-11 rounded-xl t-elevated font-black text-base active:scale-95">▼</button>
+              </div>
+              <button onmousedown="keys['ArrowRight']=true" onmouseup="keys['ArrowRight']=false" ontouchstart="keys['ArrowRight']=true" ontouchend="keys['ArrowRight']=false" class="w-11 h-11 rounded-xl t-elevated font-black text-base active:scale-95">▶</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="action3v3Pass()" class="px-4 py-3 rounded-xl bg-sky-600 text-white font-black text-xs active:scale-95">Chuyền / Đổi (X)</button>
+              <button onclick="action3v3Shoot(false)" class="px-4 py-3 rounded-xl t-bg-accent font-black text-xs active:scale-95">Sút Bóng (Space)</button>
+              <button onclick="action3v3Shoot(true)" id="super-shot-btn" class="px-4 py-3 rounded-xl bg-amber-500 text-slate-950 font-black text-xs active:scale-95">🔥 Siêu Sút (E)</button>
+            </div>
+          </div>
+
+          <div id="controls-freekick" class="hidden flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+            <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+              <span class="font-bold whitespace-nowrap">Độ xoáy (Curve):</span>
+              <input id="fk-curve-slider" type="range" min="-100" max="100" value="35" class="flex-1 accent-emerald-500" />
+              <span id="fk-curve-val" class="font-black t-accent w-10 text-right">+35</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="t-muted">Nhấp/Chạm lên khung thành để sút!</span>
+              <button onclick="resetFreeKickBall()" class="px-3.5 py-2 rounded-xl t-bg-accent font-black">Đặt lại bóng</button>
+            </div>
+          </div>
+
+          <div id="controls-penalty" class="hidden flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+            <span id="pen-instruction" class="font-bold t-accent">Lượt SÚT của bạn: Chạm vào góc khung thành để dứt điểm!</span>
+            <span id="pen-wind-badge" class="px-2.5 py-1 rounded-lg t-elevated font-bold">💨 Gió: Nhẹ</span>
+          </div>
+        </div>
+
+        <!-- Game Guide & Stats -->
+        <div class="lg:col-span-3 space-y-4">
+          <div class="t-card t-pad space-y-2.5 text-xs">
+            <h3 class="font-black text-sm t-accent">🎮 Hướng Dẫn Nhanh</h3>
+            <ul class="space-y-1.5 t-muted">
+              <li>• <strong>3v3 Real-Time:</strong> Di chuyển bằng <kbd class="px-1 rounded bg-slate-800 text-white">WASD</kbd> hoặc mũi tên. Bấm <kbd class="px-1 rounded bg-slate-800 text-white">Space</kbd> để sút, <kbd class="px-1 rounded bg-slate-800 text-white">X</kbd> chuyền/đổi người, <kbd class="px-1 rounded bg-slate-800 text-white">E</kbd> tung Siêu Sút cháy lửa khi đầy 100% lực.</li>
+              <li>• <strong>Đá Phạt Hàng Rào:</strong> Chỉnh thanh độ xoáy Curve để uốn bóng vòng qua hàng rào 4 người.</li>
+              <li>• <strong>Luân Lưu 11m Kép:</strong> Luân phiên sút bóng và làm thủ môn đổ người cản phá cú sút của AI.</li>
+            </ul>
+          </div>
+          <div class="t-card t-pad space-y-2 text-xs">
+            <h3 class="font-black text-sm">🏅 Thành Tích Của Bạn</h3>
+            <div class="flex justify-between"><span>Tổng bàn thắng:</span><strong id="stat-goals" class="t-accent">0</strong></div>
+            <div class="flex justify-between"><span>Cản phá thành công:</span><strong id="stat-saves" class="text-sky-400">0</strong></div>
+            <div class="flex justify-between"><span>Trận đã chơi:</span><strong id="stat-matches" class="text-amber-400">0</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: AI DỰ ĐOÁN ==================== -->
+    <section id="view-ai" class="hidden space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[11px] font-black uppercase">Monte Carlo 10.000 Mùa • Gemini AI</span>
+          <h1 class="text-2xl sm:text-3xl font-black mt-1">🤖 AI Dự Đoán Đội Vô Địch & Vua Phá Lưới</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="ai-comp-select" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold t-elevated" onchange="renderAIView()">
+            <option value="epl">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Ngoại hạng Anh</option>
+            <option value="laliga">🇪🇸 La Liga</option>
+            <option value="seriea">🇮🇹 Serie A</option>
+            <option value="bundesliga">🇩🇪 Bundesliga</option>
+            <option value="ligue1">🇫🇷 Ligue 1</option>
+            <option value="ucl">⭐ UEFA Champions League</option>
+            <option value="euro2028">🏆 UEFA EURO 2028</option>
+            <option value="wc2030">🌍 FIFA World Cup 2030</option>
+          </select>
+          <button onclick="runMonteCarloSim()" class="px-4 py-2.5 rounded-xl text-xs font-black t-bg-accent hover:opacity-90">⚡ Mô Phỏng 10.000 Mùa</button>
+        </div>
+      </div>
+
+      <!-- Sim Progress -->
+      <div id="ai-sim-wrap" class="hidden t-card p-3 space-y-1.5">
+        <div class="flex justify-between text-xs font-bold"><span class="t-accent">Đang chạy mô phỏng Monte Carlo...</span><span id="ai-sim-pct">0%</span></div>
+        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div id="ai-sim-bar" class="h-full t-bg-accent transition-all duration-75" style="width:0%"></div></div>
+      </div>
+
+      <!-- 4 Sliders + Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="t-card t-pad space-y-3.5 text-xs">
+          <div class="flex items-center justify-between">
+            <h2 class="font-black text-sm t-accent">🎛️ Trọng Số Mô Hình AI</h2>
+            <button onclick="resetAIWeights()" class="t-muted hover:underline font-bold">Mặc định</button>
+          </div>
+          <div>
+            <div class="flex justify-between font-bold mb-1"><span>🔥 Phong độ gần đây</span><span id="w-form-v" class="t-accent">75%</span></div>
+            <input id="w-form" type="range" min="10" max="100" value="75" class="w-full accent-emerald-500" oninput="onAIWeightInput()" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold mb-1"><span>💪 Sức mạnh đội hình</span><span id="w-squad-v" class="text-sky-400">80%</span></div>
+            <input id="w-squad" type="range" min="10" max="100" value="80" class="w-full accent-sky-500" oninput="onAIWeightInput()" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold mb-1"><span>📅 Lịch thi đấu còn lại</span><span id="w-sched-v" class="text-amber-400">65%</span></div>
+            <input id="w-sched" type="range" min="10" max="100" value="65" class="w-full accent-amber-500" oninput="onAIWeightInput()" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold mb-1"><span>📊 Hiệu số kỳ vọng (xG)</span><span id="w-xg-v" class="text-purple-400">85%</span></div>
+            <input id="w-xg" type="range" min="10" max="100" value="85" class="w-full accent-purple-500" oninput="onAIWeightInput()" />
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 t-card t-pad space-y-3">
+          <h2 class="font-black text-sm">📊 Biểu Đồ Xác Suất Vô Địch (Top 6)</h2>
+          <div id="ai-chart-container" class="h-56 w-full relative">
+            <canvas id="ai-champ-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Champion & Golden Boot Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="t-card t-pad space-y-3">
+          <h2 class="font-black text-base">🏆 Xác Suất Vô Địch Chi Tiết</h2>
+          <div id="ai-champ-list" class="space-y-2.5"></div>
+        </div>
+        <div class="t-card t-pad space-y-3">
+          <h2 class="font-black text-base">👟 Dự Đoán Vua Phá Lưới (Golden Boot AI)</h2>
+          <div id="ai-scorer-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Gemini Deep Tactical Assistant -->
+      <div class="t-card t-pad space-y-3 border-t-2 border-purple-500">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-black text-base">✨ Trợ Lý AI Phân Tích Chuyên Sâu</h2>
+            <p class="text-xs t-muted">Hỏi AI về cuộc đua vô địch, vua phá lưới hoặc chiến thuật (tích hợp Gemini API + mô hình dự phòng tức thì).</p>
+          </div>
+          <button onclick="askAITactician()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold">✨ Phân tích ngay</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="ai-question-input" type="text" placeholder="Ví dụ: Đội nào dễ gây bất ngờ nhất? Ai sẽ giành Chiếc Giày Vàng?" class="flex-1 px-3.5 py-2.5 rounded-xl text-xs t-elevated focus:outline-none" />
+          <button onclick="askAITactician(document.getElementById('ai-question-input').value)" class="px-4 py-2.5 rounded-xl t-bg-accent font-black text-xs shrink-0">Gửi →</button>
+        </div>
+        <div id="ai-answer-box" class="hidden p-4 rounded-xl t-elevated text-xs sm:text-sm leading-relaxed border-l-4 border-purple-500 space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: PHÒNG PHÂN TÍCH (DISGUISED BRAIN LAB) ==================== -->
+    <section id="view-lab" class="hidden space-y-5">
+      <!-- Top Bar with Panic Button & Subtle Eye Toggle -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-black uppercase t-accent">Tactical Data Lab • Sơ Đồ 4-3-3</span>
+          <h1 class="text-2xl sm:text-3xl font-black">📊 Phòng Phân Tích Dữ Liệu Chiến Thuật</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="lab-eye-btn" onclick="toggleLabLabels()" class="px-3 py-2 rounded-xl text-xs font-bold t-elevated" title="Chuyển đổi nhãn hiển thị">👁️</button>
+          <button id="lab-panic-btn" onclick="triggerPanicMode()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-600 text-white hover:bg-emerald-500">⚽ Chế độ Bóng Đá Ngay (ESC)</button>
+        </div>
+      </div>
+
+      <!-- PURE FOOTBALL REPORT (PANIC MODE VIEW) -->
+      <div id="lab-panic-view" class="hidden t-card t-pad space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-black t-accent">📈 Báo Cáo Chỉ Số xG & Pressing Châu Âu 2026/27</h2>
+          <button onclick="exitPanicMode()" class="px-3 py-1.5 rounded-lg t-elevated text-xs font-bold">Quay lại Phòng Phân Tích</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-xl t-elevated space-y-1"><div class="t-muted">Đội kiểm soát bóng cao nhất</div><div class="text-lg font-black">Barcelona (67.4%)</div><p class="t-muted">Trung bình 684 đường chuyền chính xác/trận.</p></div>
+          <div class="p-4 rounded-xl t-elevated space-y-1"><div class="t-muted">Chỉ số PPDA (Pressing tốt nhất)</div><div class="text-lg font-black text-sky-400">Arsenal (7.8)</div><p class="t-muted">Thu hồi bóng 1/3 cuối sân cao nhất Ngoại hạng Anh.</p></div>
+          <div class="p-4 rounded-xl t-elevated space-y-1"><div class="t-muted">Hiệu suất xG/trận cao nhất</div><div class="text-lg font-black text-amber-400">Bayern Munich (2.68)</div><p class="t-muted">Harry Kane đóng góp 34% tổng xG toàn đội.</p></div>
+        </div>
+      </div>
+
+      <!-- NORMAL TACTICAL LAB + EMBEDDED CHALLENGE -->
+      <div id="lab-main-view" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Visual 4-3-3 Pitch + Rotating Football Facts -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="t-card t-pad space-y-3">
+            <div class="flex items-center justify-between text-xs font-black">
+              <span>📋 Sơ Đồ Chiến Thuật 4-3-3</span>
+              <span class="t-accent">xG Model v4.2</span>
+            </div>
+            <!-- SVG 4-3-3 Pitch -->
+            <svg viewBox="0 0 260 180" class="w-full rounded-xl bg-emerald-950 border border-emerald-700/40">
+              <rect x="8" y="8" width="244" height="164" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+              <line x1="130" y1="8" x2="130" y2="172" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+              <circle cx="130" cy="90" r="22" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+              <!-- GK -->
+              <circle cx="28" cy="90" r="7" fill="#f59e0b"/><text x="28" y="93" font-size="6" fill="#000" text-anchor="middle" font-weight="bold">GK</text>
+              <!-- 4 DEF -->
+              <circle cx="72" cy="30" r="7" fill="#10b981"/><circle cx="72" cy="70" r="7" fill="#10b981"/><circle cx="72" cy="110" r="7" fill="#10b981"/><circle cx="72" cy="150" r="7" fill="#10b981"/>
+              <!-- 3 MID -->
+              <circle cx="136" cy="45" r="7" fill="#38bdf8"/><circle cx="122" cy="90" r="7" fill="#38bdf8"/><circle cx="136" cy="135" r="7" fill="#38bdf8"/>
+              <!-- 3 FWD -->
+              <circle cx="204" cy="38" r="7" fill="#f43f5e"/><circle cx="218" cy="90" r="7" fill="#f43f5e"/><circle cx="204" cy="142" r="7" fill="#f43f5e"/>
+            </svg>
+            <div class="p-3 rounded-xl t-elevated text-xs space-y-1">
+              <div class="font-black text-amber-400">💡 Football Tactical Fact</div>
+              <p id="lab-fact-text" class="t-muted leading-relaxed"></p>
+              <button onclick="nextLabFact()" class="text-[11px] font-bold t-accent hover:underline">Đổi dữ liệu khác →</button>
+            </div>
+          </div>
+
+          <div class="t-card t-pad space-y-2 text-xs">
+            <div class="font-black">📡 Radar Chỉ Số Chuyển Nhượng</div>
+            <div class="flex justify-between"><span>Lamine Yamal (Barca)</span><span class="t-accent font-bold">€180M</span></div>
+            <div class="flex justify-between"><span>Florian Wirtz (Leverkusen)</span><span class="text-sky-400 font-bold">€145M</span></div>
+            <div class="flex justify-between"><span>Cole Palmer (Chelsea)</span><span class="text-amber-400 font-bold">€130M</span></div>
+          </div>
+        </div>
+
+        <!-- Right: Disguised Tactical Challenge (Grade 10 Specialized HCM) -->
+        <div class="lg:col-span-8 t-card t-pad space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-color);">
+            <div>
+              <div id="lab-module-title" class="font-black text-base">🧩 Bài Tập Mô Phỏng Tư Duy Chiến Thuật</div>
+              <div class="text-[11px] t-muted">Rèn luyện tốc độ xử lý tình huống & phân tích dữ liệu đỉnh cao</div>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-black">
+              <span class="px-2.5 py-1 rounded-lg t-elevated text-amber-400">🔥 Streak: <span id="lab-streak">0</span></span>
+              <span class="px-2.5 py-1 rounded-lg t-elevated t-accent">⭐ XP: <span id="lab-xp">0</span></span>
+              <span class="px-2.5 py-1 rounded-lg t-elevated text-sky-400">⏱️ <span id="lab-timer">45</span>s</span>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="lab-cat-pills" class="flex flex-wrap gap-2"></div>
+
+          <!-- Question Box -->
+          <div class="p-4 rounded-xl t-elevated space-y-3">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span id="lab-q-badge" class="px-2 py-0.5 rounded t-bg-accent-soft"></span>
+              <span id="lab-q-index" class="t-muted">Câu 1 / 25</span>
+            </div>
+            <div id="lab-q-text" class="font-bold text-sm sm:text-base leading-relaxed"></div>
+            <div id="lab-q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+            <div id="lab-q-explain" class="hidden p-3 rounded-xl bg-slate-900/80 border text-xs leading-relaxed" style="border-color: var(--border-color);"></div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <button onclick="prevLabQ()" class="px-3.5 py-2 rounded-xl t-elevated text-xs font-bold">← Câu trước</button>
+            <button onclick="nextLabQ()" class="px-4 py-2 rounded-xl t-bg-accent text-xs font-black">Câu tiếp theo →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 4. FOOTER ==================== -->
+  <footer class="border-t mt-8 py-5 text-xs t-muted" style="border-color: var(--border-color); background: var(--bg-card);">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div><strong class="text-white">PITCH247</strong> © 2026 — Cổng Thông Tin Bóng Đá Thế Giới, AI Dự Đoán & Đấu Trường 3v3.</div>
+      <div class="flex flex-wrap gap-4">
+        <button onclick="switchView('leagues')" class="hover:underline">BXH Full</button>
+        <button onclick="switchView('fixtures')" class="hover:underline">Lịch đấu</button>
+        <button onclick="switchView('ai')" class="hover:underline">AI Dự Đoán</button>
+        <button onclick="openAnalyticsModal()" class="t-accent font-bold hover:underline">📊 Thống kê & Chia sẻ</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 5. MODALS & DRAWERS ==================== -->
+
+  <!-- A. THEME STUDIO DRAWER -->
+  <div id="theme-modal" class="hidden fixed inset-0 z-50 bg-black/70 glass-bar flex justify-end">
+    <div class="t-card w-full max-w-sm h-full p-5 overflow-y-auto space-y-5 rounded-none sm:rounded-l-2xl">
+      <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-color);">
+        <h3 class="font-black text-base">🎨 Theme Studio</h3>
+        <button onclick="closeModal('theme-modal')" class="p-2 rounded-xl t-elevated text-xs font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-black uppercase t-muted">6 Chủ Đề Dựng Sẵn</div>
+        <div id="theme-presets-grid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-black uppercase t-muted">Màu Nhấn (Accent)</div>
+        <div class="flex items-center gap-2">
+          <input id="accent-picker" type="color" value="#10b981" class="w-10 h-9 rounded-lg cursor-pointer bg-transparent" oninput="setCustomAccent(this.value)" />
+          <div id="accent-swatches" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold">Mật độ hiển thị</span>
+          <div class="flex gap-1">
+            <button onclick="setDensity('comfy')" id="den-comfy" class="px-2.5 py-1 rounded-lg t-bg-accent font-bold">Thoải mái</button>
+            <button onclick="setDensity('compact')" id="den-compact" class="px-2.5 py-1 rounded-lg t-elevated font-bold">Compact</button>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between font-bold mb-1"><span>Bo góc (Border Radius)</span><span id="rad-val">16px</span></div>
+          <input id="rad-slider" type="range" min="4" max="24" value="16" class="w-full accent-emerald-500" oninput="setRadius(this.value)" />
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-bold">Cỡ chữ</span>
+          <select id="font-scale-sel" class="px-2.5 py-1 rounded-lg t-elevated font-bold" onchange="setFontScale(this.value)">
+            <option value="0.92">Nhỏ</option>
+            <option value="1" selected>Chuẩn</option>
+            <option value="1.08">Lớn</option>
+          </select>
+        </div>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="font-bold">Ánh sáng SVĐ (Stadium Glow)</span>
+          <input id="glow-toggle" type="checkbox" checked class="accent-emerald-500 w-4 h-4" onchange="toggleGlow(this.checked)" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="font-bold">Thanh tỷ số (Live Ticker)</span>
+          <input id="ticker-toggle" type="checkbox" checked class="accent-emerald-500 w-4 h-4" onchange="toggleTicker(this.checked)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- B. MANAGE OPTIONAL LEAGUES MODAL -->
+  <div id="manage-leagues-modal" class="hidden fixed inset-0 z-50 bg-black/75 glass-bar flex items-center justify-center p-4">
+    <div class="t-card max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base">🌍 Quản Lý Giải Đấu Mở Rộng</h3>
+        <button onclick="closeModal('manage-leagues-modal')" class="p-1.5 rounded-lg t-elevated text-xs font-bold">✕</button>
+      </div>
+      <p class="text-xs t-muted">Bật/tắt thêm 6 giải đấu lớn ngoài 5 giải VĐQG hàng đầu châu Âu:</p>
+      <div id="optional-leagues-list" class="space-y-2"></div>
+      <button onclick="closeModal('manage-leagues-modal')" class="w-full py-2.5 rounded-xl t-bg-accent font-black text-xs">Xong & Lưu</button>
+    </div>
+  </div>
+
+  <!-- C. MATCH CENTER MODAL -->
+  <div id="match-center-modal" class="hidden fixed inset-0 z-50 bg-black/75 glass-bar flex items-center justify-center p-3 sm:p-4">
+    <div id="match-center-body" class="t-card max-w-2xl w-full p-5 space-y-4 max-h-[88vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- D. NEWS ARTICLE MODAL -->
+  <div id="news-modal" class="hidden fixed inset-0 z-50 bg-black/75 glass-bar flex items-center justify-center p-3 sm:p-4">
+    <div id="news-modal-body" class="t-card max-w-xl w-full p-5 space-y-3 max-h-[85vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- E. ANALYTICS, ENGAGEMENT SCORE & ZALO/FB SHARE MODAL -->
+  <div id="analytics-modal" class="hidden fixed inset-0 z-50 bg-black/75 glass-bar flex items-center justify-center p-3 sm:p-4">
+    <div class="t-card max-w-4xl w-full p-5 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-color);">
+        <div>
+          <span class="text-[11px] font-black uppercase t-accent">PITCH247 Telemetry</span>
+          <h3 class="text-lg sm:text-xl font-black">📊 Thống Kê Truy Cập, Điểm Thu Hút & Chia Sẻ</h3>
+        </div>
+        <button onclick="closeModal('analytics-modal')" class="p-2 rounded-xl t-elevated font-bold text-xs">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="t-elevated p-4 flex flex-col items-center justify-center text-center space-y-2">
+          <div class="relative w-28 h-28 flex items-center justify-center">
+            <svg class="w-28 h-28 -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="10" />
+              <circle id="eng-gauge-ring" cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" class="transition-all duration-500" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="m-eng-score" class="text-2xl font-black">0</span>
+              <span class="text-[10px] t-muted">/ 100 điểm</span>
+            </div>
+          </div>
+          <div id="m-eng-rank" class="px-3 py-1 rounded-full t-bg-accent-soft text-xs font-black">Mới ghé thăm</div>
+        </div>
+
+        <div class="md:col-span-2 space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="t-elevated p-3"><div class="text-[10px] t-muted">Lượt truy cập</div><div id="m-visits" class="text-xl font-black">1</div></div>
+            <div class="t-elevated p-3"><div class="text-[10px] t-muted">Phiên hiện tại</div><div id="m-sess-time" class="text-xl font-black t-accent">00:00</div></div>
+            <div class="t-elevated p-3"><div class="text-[10px] t-muted">Tổng tích lũy</div><div id="m-tot-time" class="text-xl font-black text-sky-400">00:00</div></div>
+            <div class="t-elevated p-3"><div class="text-[10px] t-muted">Tương tác</div><div id="m-actions" class="text-xl font-black text-amber-400">0</div></div>
+          </div>
+          <div class="t-elevated p-3.5">
+            <div class="text-xs font-black mb-2">📈 Phân Hệ Được Xem Nhiều Nhất</div>
+            <div id="analytics-chart-wrap" class="h-40 w-full relative">
+              <canvas id="analytics-bar-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- 5-Star Rating -->
+        <div class="t-elevated p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-black">⭐ Đánh Giá 5 Sao & Góp Ý</h4>
+            <span id="rating-avg-txt" class="text-xs font-bold text-amber-400">4.9 ★</span>
+          </div>
+          <div id="star-picker" class="flex items-center gap-1.5 text-2xl cursor-pointer select-none"></div>
+          <div class="flex gap-2">
+            <input id="fb-name" type="text" placeholder="Tên bạn" class="w-1/3 px-3 py-2 rounded-xl text-xs t-card focus:outline-none" />
+            <input id="fb-text" type="text" placeholder="Nhập góp ý..." class="flex-1 px-3 py-2 rounded-xl text-xs t-card focus:outline-none" />
+          </div>
+          <button onclick="submitFeedback()" class="w-full py-2 rounded-xl t-bg-accent font-black text-xs">Gửi Đánh Giá</button>
+          <div id="fb-list" class="space-y-2 max-h-32 overflow-y-auto text-xs"></div>
+        </div>
+
+        <!-- Zalo / Facebook Share Card Preview -->
+        <div class="t-elevated p-4 space-y-3 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-black">🔗 Xem Trước Chia Sẻ Zalo / FB</h4>
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[10px] font-bold">OG 1200×630</span>
+            </div>
+            <div class="rounded-xl overflow-hidden border bg-slate-950 text-white" style="border-color: var(--border-color);">
+              <img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&h=630&q=85"
+                onerror="this.src='https://placehold.co/1200x630/060b16/10b981?text=PITCH247+PORTAL'"
+                alt="OG Cover" class="w-full h-28 object-cover" />
+              <div class="p-3 space-y-0.5">
+                <div class="text-[10px] text-slate-400 uppercase">PITCH247.NETLIFY.APP</div>
+                <div class="font-extrabold text-xs">PITCH247 — Cổng Thông Tin Bóng Đá Thế Giới, AI Dự Đoán & Đấu Trường 3v3</div>
+                <div class="text-[11px] text-slate-400">BXH Full 5 giải lớn châu Âu, 42+ trận đấu, mô phỏng AI Monte Carlo 10.000 mùa & Game 3 chế độ.</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="copyShareLink()" class="flex-1 py-2.5 rounded-xl t-bg-accent font-black text-xs">📋 Sao chép Link chia sẻ</button>
+            <span id="copy-ok" class="hidden text-xs font-bold t-accent">Đã sao chép!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. APPLICATION SCRIPT ==================== -->
+  <script>
+    /* ---------- SAFE STORAGE HELPERS ---------- */
+    function safeGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    /* ---------- 1. THEME STUDIO ---------- */
+    const THEME_PRESETS = {
+      dark: { name: 'Dark Stadium', bg: '#060b16', card: '#0f172a', elev: '#1e293b', text: '#f8fafc', muted: '#94a3b8', accent: '#10b981' },
+      daylight: { name: 'Daylight Sport', bg: '#f1f5f9', card: '#ffffff', elev: '#e2e8f0', text: '#0f172a', muted: '#475569', accent: '#059669' },
+      ucl: { name: 'UCL Midnight', bg: '#05081d', card: '#0d1438', elev: '#192459', text: '#f8fafc', muted: '#93c5fd', accent: '#38bdf8' },
+      neon: { name: 'Premier Neon', bg: '#130521', card: '#210a38', elev: '#331254', text: '#fdf4ff', muted: '#d8b4fe', accent: '#e879f9' },
+      pitch: { name: 'Classic Pitch', bg: '#051a11', card: '#0b2b1d', elev: '#12402b', text: '#ecfdf5', muted: '#6ee7b7', accent: '#22c55e' },
+      gold: { name: 'Golden Derby', bg: '#120f08', card: '#1f190d', elev: '#302714', text: '#fefce8', muted: '#fde047', accent: '#f59e0b' }
+    };
+    const SWATCHES = ['#10b981', '#38bdf8', '#f59e0b', '#f43f5e', '#a855f7', '#22c55e', '#fb923c', '#ec4899'];
+
+    let themeCfg = safeGet('pitch247_theme_v2', {
+      preset: 'dark', accent: '#10b981', density: 'comfy', radius: 16, scale: 1, glow: true, ticker: true
+    });
+
+    function applyTheme() {
+      const p = THEME_PRESETS[themeCfg.preset] || THEME_PRESETS.dark;
+      const r = document.documentElement.style;
+      r.setProperty('--bg-main', p.bg);
+      r.setProperty('--bg-card', p.card);
+      r.setProperty('--bg-elevated', p.elev);
+      r.setProperty('--text-main', p.text);
+      r.setProperty('--text-muted', p.muted);
+      r.setProperty('--accent', themeCfg.accent || p.accent);
+      r.setProperty('--accent-soft', (themeCfg.accent || p.accent) + '28');
+      r.setProperty('--radius', themeCfg.radius + 'px');
+      r.setProperty('--pad', themeCfg.density === 'compact' ? '12px' : '18px');
+      r.setProperty('--font-scale', themeCfg.scale);
+      document.body.classList.toggle('stadium-glow', !!themeCfg.glow);
+      document.getElementById('live-ticker-bar').classList.toggle('hidden', !themeCfg.ticker);
+      safeSet('pitch247_theme_v2', themeCfg);
+      renderThemeControls();
+      if (currentView === 'ai') renderAIView();
+      if (!document.getElementById('analytics-modal').classList.contains('hidden')) renderAnalyticsChart();
+    }
+
+    function renderThemeControls() {
+      const grid = document.getElementById('theme-presets-grid');
+      if (grid) {
+        grid.innerHTML = Object.entries(THEME_PRESETS).map(([k, v]) => `
+          <button onclick="selectPreset('${k}')" class="p-2.5 rounded-xl text-left text-xs font-bold border transition-all ${themeCfg.preset === k ? 't-border-accent ring-1' : ''}" style="background:${v.card};color:${v.text};border-color:${themeCfg.preset === k ? themeCfg.accent : 'rgba(148,163,184,0.2)'}">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:${v.accent}"></span><span>${v.name}</span></div>
+          </button>
+        `).join('');
+      }
+      const sw = document.getElementById('accent-swatches');
+      if (sw) {
+        sw.innerHTML = SWATCHES.map(c => `<button onclick="setCustomAccent('${c}')" class="w-6 h-6 rounded-full border-2 ${themeCfg.accent === c ? 'border-white scale-110' : 'border-transparent'}" style="background:${c}"></button>`).join('');
+      }
+      const radVal = document.getElementById('rad-val');
+      if (radVal) radVal.textContent = themeCfg.radius + 'px';
+      const picker = document.getElementById('accent-picker');
+      if (picker) picker.value = themeCfg.accent;
+    }
+
+    function selectPreset(k) { themeCfg.preset = k; themeCfg.accent = THEME_PRESETS[k].accent; applyTheme(); }
+    function setCustomAccent(c) { themeCfg.accent = c; applyTheme(); }
+    function setDensity(d) { themeCfg.density = d; applyTheme(); }
+    function setRadius(v) { themeCfg.radius = Number(v); applyTheme(); }
+    function setFontScale(v) { themeCfg.scale = Number(v); applyTheme(); }
+    function toggleGlow(b) { themeCfg.glow = b; applyTheme(); }
+    function toggleTicker(b) { themeCfg.ticker = b; applyTheme(); }
+
+    document.getElementById('open-theme-btn').addEventListener('click', () => {
+      document.getElementById('theme-modal').classList.remove('hidden');
+      renderThemeControls();
+    });
+
+    /* ---------- 2. FULL LEAGUE DATA (5 BIG + 6 OPTIONAL) ---------- */
+    function buildTable(names, mp, topPts, step) {
+      const forms = ['WWDWW', 'WWWDL', 'WDWWL', 'WLWWD', 'DWWLW', 'WLDWW', 'DLWWL', 'LLWDW', 'LDWLL', 'LLDLW'];
+      return names.map((name, i) => {
+        const pts = Math.max(8, Math.round(topPts - i * step - (i > 12 ? (i - 12) * 0.4 : 0)));
+        const w = Math.min(mp, Math.max(1, Math.floor(pts / 3) - (i % 3 === 1 ? 1 : 0)));
+        const d = Math.min(mp - w, Math.max(0, pts - w * 3));
+        const l = Math.max(0, mp - w - d);
+        const gf = Math.max(10, Math.round(w * 2.1 + d * 0.9 + (names.length - i) * 0.45));
+        const ga = Math.max(8, Math.round(l * 1.9 + d * 0.9 + i * 0.55));
+        return { name, mp, w, d, l, gf, ga, gd: gf - ga, pts: w * 3 + d, form: forms[i % forms.length] };
+      });
+    }
+
+    const LEAGUES_DB = {
+      epl: {
+        name: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Ngoại hạng Anh', sub: 'Premier League • 20 CLB', optional: false,
+        zones: { ucl: 4, uel: 6, rel: 18 },
+        teams: buildTable(['Arsenal','Liverpool','Man City','Chelsea','Newcastle','Aston Villa','Brighton','Tottenham','Nottingham Forest','Man United','Bournemouth','Fulham','Brentford','West Ham','Crystal Palace','Everton','Wolves','Leicester City','Ipswich Town','Southampton'], 17, 40, 1.65)
+      },
+      laliga: {
+        name: '🇪🇸 La Liga', sub: 'Tây Ban Nha • 20 CLB', optional: false,
+        zones: { ucl: 4, uel: 6, rel: 18 },
+        teams: buildTable(['Barcelona','Real Madrid','Atletico Madrid','Athletic Club','Villarreal','Real Sociedad','Real Betis','Mallorca','Girona','Osasuna','Celta Vigo','Sevilla','Rayo Vallecano','Getafe','Alaves','Las Palmas','Leganes','Espanyol','Valencia','Real Valladolid'], 17, 41, 1.7)
+      },
+      seriea: {
+        name: '🇮🇹 Serie A', sub: 'Ý • 20 CLB', optional: false,
+        zones: { ucl: 4, uel: 6, rel: 18 },
+        teams: buildTable(['Inter Milan','Atalanta','Napoli','AC Milan','Juventus','Lazio','Fiorentina','Bologna','AS Roma','Udinese','Torino','Empoli','Genoa','Cagliari','Parma','Lecce','Como','Hellas Verona','Monza','Venezia'], 17, 39, 1.6)
+      },
+      bundesliga: {
+        name: '🇩🇪 Bundesliga', sub: 'Đức • 18 CLB', optional: false,
+        zones: { ucl: 4, uel: 6, rel: 16 },
+        teams: buildTable(['Bayern Munich','Bayer Leverkusen','Borussia Dortmund','RB Leipzig','Eintracht Frankfurt','VfB Stuttgart','SC Freiburg','Mainz 05','Borussia M\'gladbach','Werder Bremen','Wolfsburg','Union Berlin','Augsburg','Hoffenheim','St. Pauli','Heidenheim','Holstein Kiel','Bochum'], 15, 36, 1.7)
+      },
+      ligue1: {
+        name: '🇫🇷 Ligue 1', sub: 'Pháp • 18 CLB', optional: false,
+        zones: { ucl: 3, uel: 5, rel: 16 },
+        teams: buildTable(['Paris Saint-Germain','Marseille','Monaco','Lille','Lyon','Nice','Lens','Auxerre','Reims','Toulouse','Brest','Strasbourg','Rennes','Nantes','Saint-Etienne','Angers','Le Havre','Montpellier'], 15, 38, 1.8)
+      },
+      ucl: {
+        name: '⭐ Champions League', sub: 'League Phase • 36 CLB', optional: true,
+        zones: { ucl: 8, uel: 24, rel: 37 },
+        teams: buildTable(['Liverpool','Barcelona','Arsenal','Real Madrid','Inter Milan','Bayern Munich','Bayer Leverkusen','Atalanta','Aston Villa','Atletico Madrid','AC Milan','Borussia Dortmund','Sporting CP','Monaco','Lille','Brest','Juventus','Man City','PSG','Benfica','PSV','Feyenoord','Celtic','Club Brugge','Dinamo Zagreb','Stuttgart','Shakhtar','Sparta Prague','Sturm Graz','Girona','RB Salzburg','Bologna','Crvena Zvezda','RB Leipzig','Slovan Bratislava','Young Boys'], 6, 18, 0.48)
+      },
+      vleague: {
+        name: '🇻🇳 V-League 1', sub: 'Việt Nam • 14 CLB', optional: true,
+        zones: { ucl: 1, uel: 3, rel: 13 },
+        teams: buildTable(['Thép Xanh Nam Định','Công An Hà Nội','Thể Công Viettel','Hà Nội FC','Đông Á Thanh Hóa','Hồng Lĩnh Hà Tĩnh','Becamex Bình Dương','HAGL','TP.HCM','Quảng Nam','Bình Định','SLNA','Hải Phòng','SHB Đà Nẵng'], 11, 25, 1.4)
+      },
+      saudi: {
+        name: '🇸🇦 Saudi Pro League', sub: 'Ả Rập Xê Út • 18 CLB', optional: true,
+        zones: { ucl: 3, uel: 4, rel: 16 },
+        teams: buildTable(['Al-Hilal','Al-Ittihad','Al-Nassr','Al-Qadsiah','Al-Ahli','Al-Shabab','Al-Taawoun','Al-Ettifaq','Al-Khaleej','Al-Riyadh','Damac','Al-Kholood','Al-Orobah','Al-Fayha','Al-Raed','Al-Okhdood','Al-Wehda','Al-Fateh'], 14, 37, 1.75)
+      },
+      mls: {
+        name: '🇺🇸 MLS', sub: 'Mỹ & Canada • 30 CLB', optional: true,
+        zones: { ucl: 7, uel: 9, rel: 31 },
+        teams: buildTable(['Inter Miami','LA Galaxy','LAFC','Columbus Crew','FC Cincinnati','Orlando City','Seattle Sounders','Minnesota United','Real Salt Lake','New York Red Bulls','NYCFC','Charlotte FC','Colorado Rapids','Houston Dynamo','Vancouver Whitecaps','Portland Timbers','Atlanta United','CF Montreal','DC United','FC Dallas','Austin FC','Toronto FC','Philadelphia Union','Nashville SC','St. Louis City','New England','Sporting KC','Chicago Fire','San Jose','San Diego FC'], 28, 62, 1.35)
+      },
+      primeira: {
+        name: '🇵🇹 Primeira Liga', sub: 'Bồ Đào Nha • 18 CLB', optional: true,
+        zones: { ucl: 2, uel: 4, rel: 16 },
+        teams: buildTable(['Sporting CP','FC Porto','Benfica','Braga','Vitoria SC','Santa Clara','Famalicao','Casa Pia','Moreirense','Rio Ave','Estoril','Gil Vicente','Arouca','AVS','Estrela Amadora','Nacional','Boavista','Farense'], 14, 36, 1.6)
+      },
+      eredivisie: {
+        name: '🇳🇱 Eredivisie', sub: 'Hà Lan • 18 CLB', optional: true,
+        zones: { ucl: 2, uel: 4, rel: 16 },
+        teams: buildTable(['PSV Eindhoven','Ajax','Utrecht','Feyenoord','AZ Alkmaar','Twente','Go Ahead Eagles','Fortuna Sittard','NEC Nijmegen','Willem II','Heerenveen','NAC Breda','Groningen','PEC Zwolle','Heracles','Sparta Rotterdam','Almere City','RKC Waalwijk'], 16, 42, 1.9)
+      }
+    };
+
+    let enabledOptional = safeGet('pitch247_opt_leagues', ['ucl', 'vleague']);
+    let activeLeagueKey = 'epl';
+
+    function renderLeaguesView() {
+      const keys = Object.keys(LEAGUES_DB).filter(k => !LEAGUES_DB[k].optional || enabledOptional.includes(k));
+      if (!keys.includes(activeLeagueKey)) activeLeagueKey = 'epl';
+      document.getElementById('league-tabs-bar').innerHTML = keys.map(k => `
+        <button onclick="activeLeagueKey='${k}';renderLeaguesView()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${activeLeagueKey === k ? 't-bg-accent' : 't-elevated hover:opacity-85'}">
+          ${LEAGUES_DB[k].name}
+        </button>
+      `).join('');
+      renderStandingsTable();
+    }
+
+    function renderStandingsTable() {
+      const lg = LEAGUES_DB[activeLeagueKey];
+      document.getElementById('league-header-info').textContent = `${lg.name} — ${lg.sub}`;
+      const q = (document.getElementById('club-filter-input').value || '').toLowerCase().trim();
+      const sortBy = document.getElementById('club-sort-select').value;
+      const rows = [...lg.teams]
+        .filter(t => t.name.toLowerCase().includes(q))
+        .sort((a, b) => sortBy === 'gd' ? b.gd - a.gd : sortBy === 'gf' ? b.gf - a.gf : b.pts - a.pts || b.gd - a.gd);
+
+      document.getElementById('standings-tbody').innerHTML = rows.map((t, idx) => {
+        const rank = idx + 1;
+        let zoneBar = 'bg-slate-600';
+        if (rank <= lg.zones.ucl) zoneBar = 'bg-emerald-500';
+        else if (rank <= lg.zones.uel) zoneBar = 'bg-sky-500';
+        else if (rank >= lg.zones.rel) zoneBar = 'bg-rose-500';
+
+        const formHtml = t.form.split('').map(c => {
+          const cls = c === 'W' ? 'bg-emerald-500/20 text-emerald-400' : c === 'D' ? 'bg-amber-500/20 text-amber-400' : 'bg-rose-500/20 text-rose-400';
+          return `<span class="inline-block w-5 h-5 leading-5 rounded text-[10px] font-black ${cls}">${c}</span>`;
+        }).join(' ');
+
+        return `
+          <tr class="hover:bg-white/5 transition-colors">
+            <td class="py-2.5 px-2 font-black"><span class="inline-block w-1.5 h-4 rounded-full mr-1.5 align-middle ${zoneBar}"></span>${rank}</td>
+            <td class="py-2.5 px-2 font-extrabold">${t.name}</td>
+            <td class="py-2.5 px-2 text-center t-muted">${t.mp}</td>
+            <td class="py-2.5 px-2 text-center">${t.w}</td>
+            <td class="py-2.5 px-2 text-center">${t.d}</td>
+            <td class="py-2.5 px-2 text-center">${t.l}</td>
+            <td class="py-2.5 px-2 text-center hidden sm:table-cell t-muted">${t.gf}</td>
+            <td class="py-2.5 px-2 text-center hidden sm:table-cell t-muted">${t.ga}</td>
+            <td class="py-2.5 px-2 text-center font-bold ${t.gd >= 0 ? 't-accent' : 'text-rose-400'}">${t.gd > 0 ? '+' + t.gd : t.gd}</td>
+            <td class="py-2.5 px-2 text-center font-black text-base">${t.pts}</td>
+            <td class="py-2.5 px-2 text-center hidden md:table-cell whitespace-nowrap">${formHtml}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('standings-legend').innerHTML = `
+        <span><i class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1"></i>Nhóm dẫn đầu / C1</span>
+        <span><i class="inline-block w-2.5 h-2.5 rounded-full bg-sky-500 mr-1"></i>Cúp châu lục / Play-off</span>
+        <span><i class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1"></i>Nhóm xuống hạng</span>
+      `;
+    }
+
+    document.getElementById('open-manage-leagues-btn').addEventListener('click', () => {
+      const optKeys = Object.keys(LEAGUES_DB).filter(k => LEAGUES_DB[k].optional);
+      document.getElementById('optional-leagues-list').innerHTML = optKeys.map(k => `
+        <label class="flex items-center justify-between p-3 rounded-xl t-elevated cursor-pointer text-xs font-bold">
+          <span>${LEAGUES_DB[k].name} <span class="t-muted font-normal">(${LEAGUES_DB[k].sub})</span></span>
+          <input type="checkbox" class="accent-emerald-500 w-4 h-4" ${enabledOptional.includes(k) ? 'checked' : ''} onchange="toggleOptionalLeague('${k}', this.checked)" />
+        </label>
+      `).join('');
+      document.getElementById('manage-leagues-modal').classList.remove('hidden');
+    });
+
+    function toggleOptionalLeague(k, checked) {
+      if (checked && !enabledOptional.includes(k)) enabledOptional.push(k);
+      if (!checked) enabledOptional = enabledOptional.filter(x => x !== k);
+      safeSet('pitch247_opt_leagues', enabledOptional);
+      renderLeaguesView();
+    }
+
+    /* ---------- 3. 42+ FIXTURES & 6 SUPER MATCHES ---------- */
+    const SUPER_MATCHES = [
+      { id: 1, lg: 'epl', lgName: 'Ngoại hạng Anh', home: 'Arsenal', away: 'Liverpool', time: '23:30 • 20/12', status: 'upcoming', super: true, winH: 44, draw: 26, winA: 30, duel: 'B. Saka vs M. Salah', stadium: 'Emirates Stadium' },
+      { id: 2, lg: 'laliga', lgName: 'La Liga', home: 'Barcelona', away: 'Real Madrid', time: '03:00 • 21/12', status: 'upcoming', super: true, winH: 46, draw: 24, winA: 30, duel: 'L. Yamal vs Vinícius Jr', stadium: 'Spotify Camp Nou' },
+      { id: 3, lg: 'seriea', lgName: 'Serie A', home: 'Inter Milan', away: 'Juventus', time: '02:45 • 21/12', status: 'upcoming', super: true, winH: 48, draw: 28, winA: 24, duel: 'Lautaro vs Vlahović', stadium: 'San Siro' },
+      { id: 4, lg: 'bundesliga', lgName: 'Bundesliga', home: 'Bayern Munich', away: 'Bayer Leverkusen', time: '00:30 • 21/12', status: 'upcoming', super: true, winH: 52, draw: 23, winA: 25, duel: 'H. Kane vs F. Wirtz', stadium: 'Allianz Arena' },
+      { id: 5, lg: 'ligue1', lgName: 'Ligue 1', home: 'PSG', away: 'Marseille', time: '02:45 • 22/12', status: 'upcoming', super: true, winH: 58, draw: 22, winA: 20, duel: 'B. Barcola vs M. Greenwood', stadium: 'Parc des Princes' },
+      { id: 6, lg: 'ucl', lgName: 'Champions League', home: 'Man City', away: 'AC Milan', time: '03:00 • 23/12', status: 'upcoming', super: true, winH: 54, draw: 24, winA: 22, duel: 'E. Haaland vs R. Leão', stadium: 'Etihad Stadium' }
+    ];
+
+    const EXTRA_FIXTURES = [
+      ['epl','Ngoại hạng Anh','Chelsea','Newcastle','22:00 • 20/12','upcoming'],
+      ['epl','Ngoại hạng Anh','Man City','Aston Villa','19:30 • 20/12','upcoming'],
+      ['epl','Ngoại hạng Anh','Tottenham','Man United','23:30 • 21/12','upcoming'],
+      ['epl','Ngoại hạng Anh','Brighton','Fulham','22:00 • 20/12','upcoming'],
+      ['epl','Ngoại hạng Anh','West Ham','Everton','2-1','finished'],
+      ['epl','Ngoại hạng Anh','Brentford','Crystal Palace','1-1','finished'],
+      ['epl','Ngoại hạng Anh','Nottingham Forest','Bournemouth','2-0','finished'],
+      ['laliga','La Liga','Atletico Madrid','Athletic Club','00:30 • 21/12','upcoming'],
+      ['laliga','La Liga','Villarreal','Real Betis','22:15 • 20/12','upcoming'],
+      ['laliga','La Liga','Real Sociedad','Sevilla','20:00 • 21/12','upcoming'],
+      ['laliga','La Liga','Girona','Mallorca','3-1','finished'],
+      ['laliga','La Liga','Valencia','Celta Vigo','1-2','finished'],
+      ['laliga','La Liga','Osasuna','Getafe','1-0','finished'],
+      ['seriea','Serie A','Napoli','Atalanta','00:00 • 21/12','upcoming'],
+      ['seriea','Serie A','AC Milan','AS Roma','02:45 • 22/12','upcoming'],
+      ['seriea','Serie A','Lazio','Fiorentina','21:00 • 21/12','upcoming'],
+      ['seriea','Serie A','Bologna','Torino','2-0','finished'],
+      ['seriea','Serie A','Udinese','Genoa','1-1','finished'],
+      ['bundesliga','Bundesliga','Borussia Dortmund','RB Leipzig','21:30 • 20/12','upcoming'],
+      ['bundesliga','Bundesliga','VfB Stuttgart','Eintracht Frankfurt','21:30 • 20/12','upcoming'],
+      ['bundesliga','Bundesliga','SC Freiburg','Wolfsburg','23:30 • 21/12','upcoming'],
+      ['bundesliga','Bundesliga','Mainz 05','Werder Bremen','2-2','finished'],
+      ['bundesliga','Bundesliga','Union Berlin','Augsburg','1-0','finished'],
+      ['ligue1','Ligue 1','Monaco','Lille','03:00 • 21/12','upcoming'],
+      ['ligue1','Ligue 1','Lyon','Nice','23:00 • 21/12','upcoming'],
+      ['ligue1','Ligue 1','Lens','Rennes','2-1','finished'],
+      ['ligue1','Ligue 1','Brest','Strasbourg','1-0','finished'],
+      ['ucl','Champions League','Real Madrid','Borussia Dortmund','03:00 • 23/12','upcoming'],
+      ['ucl','Champions League','Barcelona','Bayern Munich','03:00 • 23/12','upcoming'],
+      ['ucl','Champions League','Liverpool','Bayer Leverkusen','03:00 • 24/12','upcoming'],
+      ['ucl','Champions League','Arsenal','Inter Milan','03:00 • 24/12','upcoming'],
+      ['ucl','Champions League','PSG','Atletico Madrid','2-1','finished'],
+      ['vleague','V-League 1','Thép Xanh Nam Định','Công An Hà Nội','18:00 • 20/12','upcoming'],
+      ['vleague','V-League 1','Hà Nội FC','Thể Công Viettel','19:15 • 21/12','upcoming'],
+      ['vleague','V-League 1','Đông Á Thanh Hóa','HAGL','18:00 • 21/12','upcoming'],
+      ['vleague','V-League 1','Becamex Bình Dương','TP.HCM','2-1','finished'],
+      ['vleague','V-League 1','Hải Phòng','SLNA','1-0','finished']
+    ].map((x, i) => ({ id: 100 + i, lg: x[0], lgName: x[1], home: x[2], away: x[3], time: x[4], status: x[5], super: false, winH: 45, draw: 27, winA: 28, duel: 'Tâm điểm vòng đấu', stadium: 'Sân vận động CLB' }));
+
+    const ALL_FIXTURES = [...SUPER_MATCHES, ...EXTRA_FIXTURES];
+    let fanVotes = safeGet('pitch247_fan_votes', {});
+
+    function renderFixturesView() {
+      const lgF = document.getElementById('fix-league-filter').value;
+      const stF = document.getElementById('fix-status-filter').value;
+      const list = ALL_FIXTURES.filter(m =>
+        (lgF === 'all' || m.lg === lgF) &&
+        (stF === 'all' || (stF === 'super' ? m.super : m.status === stF))
+      );
+      document.getElementById('fixtures-list-grid').innerHTML = list.map(m => `
+        <div onclick="openMatchCenter(${m.id})" class="t-card p-4 cursor-pointer hover:opacity-95 transition-all space-y-2.5 ${m.super ? 'super-match-card' : ''}">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-extrabold ${m.super ? 't-accent' : 't-muted'}">${m.super ? '🔥 TÂM ĐIỂM • ' : ''}${m.lgName}</span>
+            <span class="px-2 py-0.5 rounded-md t-elevated font-bold">${m.status === 'finished' ? 'FT: ' + m.time : m.time}</span>
+          </div>
+          <div class="flex items-center justify-between font-black text-sm sm:text-base">
+            <span>${m.home}</span>
+            <span class="text-xs t-muted px-2">VS</span>
+            <span>${m.away}</span>
+          </div>
+          ${m.super ? `<div class="text-[11px] text-amber-400 font-bold">⚔️ Cặp đấu ngôi sao: ${m.duel}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function openMatchCenter(id) {
+      const m = ALL_FIXTURES.find(x => x.id === id);
+      if (!m) return;
+      const myVote = fanVotes[id];
+      document.getElementById('match-center-body').innerHTML = `
+        <div class="flex items-center justify-between pb-2 border-b" style="border-color: var(--border-color);">
+          <span class="text-xs font-black t-accent">${m.lgName} • ${m.stadium}</span>
+          <button onclick="closeModal('match-center-modal')" class="p-1.5 rounded-lg t-elevated text-xs font-bold">✕</button>
+        </div>
+        <div class="text-center py-2 space-y-1">
+          <div class="text-xl sm:text-2xl font-black">${m.home} <span class="t-accent">vs</span> ${m.away}</div>
+          <div class="text-xs t-muted">${m.status === 'finished' ? 'Kết quả chung cuộc: ' + m.time : 'Giờ bóng lăn: ' + m.time}</div>
+        </div>
+        <div class="p-3.5 rounded-xl t-elevated space-y-2 text-xs">
+          <div class="flex justify-between font-bold"><span>${m.home} (${m.winH}%)</span><span>Hòa (${m.draw}%)</span><span>${m.away} (${m.winA}%)</span></div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden flex">
+            <div style="width:${m.winH}%" class="bg-emerald-500"></div>
+            <div style="width:${m.draw}%" class="bg-amber-400"></div>
+            <div style="width:${m.winA}%" class="bg-sky-500"></div>
+          </div>
+          <div class="text-[11px] t-muted">⚔️ Đối đầu tâm điểm: <strong class="text-white">${m.duel}</strong></div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-black">🗳️ Bình chọn kết quả trận đấu:</div>
+          <div class="grid grid-cols-3 gap-2 text-xs font-extrabold">
+            <button onclick="voteMatch(${m.id},'H')" class="py-2.5 rounded-xl ${myVote==='H'?'t-bg-accent':'t-elevated'}">${m.home} thắng</button>
+            <button onclick="voteMatch(${m.id},'D')" class="py-2.5 rounded-xl ${myVote==='D'?'t-bg-accent':'t-elevated'}">Hòa</button>
+            <button onclick="voteMatch(${m.id},'A')" class="py-2.5 rounded-xl ${myVote==='A'?'t-bg-accent':'t-elevated'}">${m.away} thắng</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('match-center-modal').classList.remove('hidden');
+    }
+
+    function voteMatch(id, pick) {
+      fanVotes[id] = pick;
+      safeSet('pitch247_fan_votes', fanVotes);
+      openMatchCenter(id);
+    }
+
+    /* ---------- 4. HOME NEWS, TICKER & QUICK POLL ---------- */
+    const NEWS_ITEMS = [
+      { id: 1, tag: 'Ngoại hạng Anh', title: 'Arsenal giữ vững ngôi đầu nhờ hàng thủ thép bậc nhất châu Âu', summary: 'Đoàn quân của Mikel Arteta mới chỉ để lọt lưới 11 bàn sau 17 vòng đấu mùa 2026/27.', body: 'Với bộ đôi trung vệ Saliba – Gabriel duy trì phong độ đỉnh cao, Arsenal đang sở hữu chỉ số xGA thấp nhất 5 giải VĐQG hàng đầu châu Âu. Trận đại chiến với Liverpool cuối tuần này sẽ là bài kiểm tra bản lĩnh thực sự cho tham vọng vô địch.' },
+      { id: 2, tag: 'La Liga', title: 'Lamine Yamal chạm mốc 15 bàn thắng, Barcelona bay cao trước El Clásico', summary: 'Ngôi sao 19 tuổi đang dẫn đầu danh sách đóng góp bàn thắng tại Tây Ban Nha.', body: 'Sau chức vô địch World Cup 2026 cùng ĐT Tây Ban Nha, Lamine Yamal tiếp tục bùng nổ trong màu áo Barcelona. Sự ăn ý giữa Yamal, Pedri và Lewandowski giúp Barca trở thành hàng công đáng sợ nhất La Liga.' },
+      { id: 3, tag: 'EURO 2028', title: 'UEFA công bố lịch thi đấu sơ bộ tại 9 sân vận động Anh & Ireland', summary: 'Wembley sẽ đăng cai cả hai trận bán kết và trận chung kết EURO 2028.', body: '9 sân vận động biểu tượng gồm Wembley, Tottenham Hotspur Stadium, Etihad, Villa Park, St James\' Park, Everton Stadium, Hampden Park, Principality Stadium và Aviva Stadium đã sẵn sàng cho ngày hội bóng đá lớn nhất châu Âu.' },
+      { id: 4, tag: 'V-League 1', title: 'Thép Xanh Nam Định và Công An Hà Nội tạo cuộc đua song mã kịch tính', summary: 'Vòng 12 V-League chứng kiến màn so tài đỉnh cao giữa hai ứng viên vô địch hàng đầu.', body: 'Cả hai đội bóng đều sở hữu dàn tuyển thủ quốc gia chất lượng cùng ngoại binh đạt hiệu suất ghi bàn cao, hứa hẹn trận cầu mãn nhãn trên sân Thiên Trường.' }
+    ];
+
+    function renderHome() {
+      // Ticker
+      const tickerItems = ALL_FIXTURES.slice(0, 10).map(m =>
+        `<span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full t-bg-accent"></span><strong class="t-accent">${m.lgName}:</strong> ${m.home} vs ${m.away} <span class="t-muted">(${m.time})</span></span>`
+      ).join('');
+      document.getElementById('live-ticker-track').innerHTML = tickerItems + tickerItems;
+
+      // 6 Super Matches
+      document.getElementById('home-super-matches').innerHTML = SUPER_MATCHES.map(m => `
+        <div onclick="openMatchCenter(${m.id})" class="t-card super-match-card p-4 cursor-pointer hover:scale-[1.01] transition-transform space-y-2.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-black t-accent uppercase">${m.lgName}</span>
+            <span class="px-2 py-0.5 rounded t-elevated font-bold">${m.time}</span>
+          </div>
+          <div class="flex items-center justify-between font-black text-base">
+            <span>${m.home}</span><span class="text-xs t-muted">VS</span><span>${m.away}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden flex">
+            <div style="width:${m.winH}%" class="bg-emerald-500"></div>
+            <div style="width:${m.draw}%" class="bg-amber-400"></div>
+            <div style="width:${m.winA}%" class="bg-sky-500"></div>
+          </div>
+          <div class="text-[11px] t-muted flex justify-between">
+            <span>⚔️ ${m.duel}</span><span class="t-accent font-bold">Match Center →</span>
+          </div>
+        </div>
+      `).join('');
+
+      // News
+      document.getElementById('home-news-grid').innerHTML = NEWS_ITEMS.map(n => `
+        <article onclick="openNewsModal(${n.id})" class="t-card p-4 cursor-pointer hover:opacity-90 transition-all space-y-2">
+          <span class="px-2 py-0.5 rounded-md t-bg-accent-soft text-[10px] font-black uppercase">${n.tag}</span>
+          <h3 class="font-extrabold text-sm leading-snug">${n.title}</h3>
+          <p class="text-xs t-muted line-clamp-2">${n.summary}</p>
+        </article>
+      `).join('');
+
+      // Weekend Fixtures Preview
+      document.getElementById('home-weekend-fixtures').innerHTML = ALL_FIXTURES.slice(6, 12).map(m => `
+        <div onclick="openMatchCenter(${m.id})" class="py-2.5 flex items-center justify-between text-xs cursor-pointer hover:opacity-80">
+          <span class="t-muted w-24 truncate">${m.lgName}</span>
+          <span class="font-bold flex-1 text-center">${m.home} <span class="t-accent">vs</span> ${m.away}</span>
+          <span class="font-bold text-right w-24">${m.time}</span>
+        </div>
+      `).join('');
+
+      renderQuickPoll();
+    }
+
+    function openNewsModal(id) {
+      const n = NEWS_ITEMS.find(x => x.id === id);
+      if (!n) return;
+      document.getElementById('news-modal-body').innerHTML = `
+        <div class="flex justify-between items-center"><span class="px-2.5 py-0.5 rounded t-bg-accent-soft text-xs font-black">${n.tag}</span><button onclick="closeModal('news-modal')" class="p-1.5 rounded-lg t-elevated text-xs font-bold">✕</button></div>
+        <h3 class="text-lg font-black">${n.title}</h3>
+        <p class="text-sm leading-relaxed t-muted">${n.body}</p>
+      `;
+      document.getElementById('news-modal').classList.remove('hidden');
+    }
+
+    let pollVotes = safeGet('pitch247_poll', { 'Real Madrid': 42, 'Barcelona': 38, 'Arsenal': 31, 'Liverpool': 29 });
+    let userPollChoice = safeGet('pitch247_poll_pick', null);
+    function renderQuickPoll() {
+      const total = Object.values(pollVotes).reduce((a, b) => a + b, 0) || 1;
+      document.getElementById('quick-poll-options').innerHTML = Object.entries(pollVotes).map(([team, cnt]) => {
+        const pct = Math.round((cnt / total) * 100);
+        return `
+          <button onclick="castPoll('${team}')" class="w-full text-left p-2.5 rounded-xl t-elevated text-xs space-y-1 ${userPollChoice === team ? 'ring-1 t-border-accent' : ''}">
+            <div class="flex justify-between font-bold"><span>${team}</span><span class="t-accent">${pct}%</span></div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full t-bg-accent" style="width:${pct}%"></div></div>
+          </button>
+        `;
+      }).join('');
+    }
+    function castPoll(team) {
+      if (userPollChoice) return;
+      userPollChoice = team;
+      pollVotes[team] = (pollVotes[team] || 0) + 1;
+      safeSet('pitch247_poll', pollVotes);
+      safeSet('pitch247_poll_pick', team);
+      renderQuickPoll();
+    }
+
+    /* ---------- 5. EURO 2028 & WORLD CUP 2030 ---------- */
+    const EURO_STADIUMS = [
+      ['Wembley Stadium', 'London (Anh)', '90.000 chỗ'],
+      ['Principality Stadium', 'Cardiff (Xứ Wales)', '74.500 chỗ'],
+      ['Tottenham Hotspur Stadium', 'London (Anh)', '62.850 chỗ'],
+      ['Etihad Stadium', 'Manchester (Anh)', '61.000 chỗ'],
+      ['Everton Stadium', 'Liverpool (Anh)', '52.888 chỗ'],
+      ['St James\' Park', 'Newcastle (Anh)', '52.305 chỗ'],
+      ['Villa Park', 'Birmingham (Anh)', '52.000 chỗ'],
+      ['Hampden Park', 'Glasgow (Scotland)', '51.866 chỗ'],
+      ['Aviva Stadium', 'Dublin (CH Ireland)', '51.700 chỗ']
+    ];
+    function renderTournaments() {
+      document.getElementById('euro-stadiums-grid').innerHTML = EURO_STADIUMS.map(s => `
+        <div class="t-card p-3.5 space-y-1">
+          <div class="font-extrabold text-sm">${s[0]}</div>
+          <div class="text-xs t-muted">📍 ${s[1]} • 👥 ${s[2]}</div>
+        </div>
+      `).join('');
+    }
+    function updateCountdowns() {
+      const renderCD = (id, targetISO) => {
+        const diff = Math.max(0, new Date(targetISO).getTime() - Date.now());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = [['Ngày', d], ['Giờ', h], ['Phút', m], ['Giây', s]].map(x =>
+          `<div class="p-2.5 rounded-xl t-elevated"><div class="text-lg sm:text-xl font-black t-accent">${String(x[1]).padStart(2,'0')}</div><div class="text-[10px] t-muted uppercase">${x[0]}</div></div>`
+        ).join('');
+      };
+      renderCD('cd-euro', '2028-06-09T19:00:00Z');
+      renderCD('cd-wc', '2030-06-08T18:00:00Z');
+    }
+
+    /* ---------- 6. PITCH247 STRIKER ARENA (3 MODES + WEB AUDIO) ---------- */
+    let soundOn = true;
+    let audioCtx = null;
+    function playTone(freq, dur, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+    function toggleGameSound() {
+      soundOn = !soundOn;
+      document.getElementById('toggle-sound-btn').textContent = soundOn ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+    }
+
+    let gameStats = safeGet('pitch247_game_stats', { goals: 0, saves: 0, matches: 0 });
+    function updateGameStatsUI() {
+      document.getElementById('stat-goals').textContent = gameStats.goals;
+      document.getElementById('stat-saves').textContent = gameStats.saves;
+      document.getElementById('stat-matches').textContent = gameStats.matches;
+      safeSet('pitch247_game_stats', gameStats);
+    }
+
+    const canvas = document.getElementById('arena-canvas');
+    const ctx = canvas.getContext('2d');
+    let gameMode = 'match3v3';
+    const keys = {};
+    let gScoreYou = 0, gScoreAI = 0, gTimer = 90, gLastSec = Date.now(), superPower = 50;
+
+    // 3v3 Entities
+    let players = [], aiPlayers = [], activeIdx = 0, ball = { x: 420, y: 230, vx: 0, vy: 0, fire: false };
+    // FreeKick & Penalty State
+    let fkBall = { x: 420, y: 400, vx: 0, vy: 0, curve: 0, moving: false, gkX: 420, gkTarget: 420 };
+    let penState = { turn: 'shoot', round: 1, wind: 0.04, moving: false, bx: 420, by: 390, vx: 0, vy: 0, gkX: 420, gkTarget: 420 };
+
+    function setGameMode(mode) {
+      gameMode = mode;
+      ['match3v3', 'freekick', 'penalty'].forEach(m => {
+        document.getElementById('gm-btn-' + m).className = `px-3.5 py-2 rounded-xl text-xs font-extrabold ${m === mode ? 't-bg-accent' : 't-elevated'}`;
+        document.getElementById('controls-' + (m === 'match3v3' ? '3v3' : m)).classList.toggle('hidden', m !== mode);
+      });
+      resetCurrentGame();
+    }
+
+    function resetCurrentGame() {
+      gScoreYou = 0; gScoreAI = 0; gTimer = 90; superPower = 60;
+      document.getElementById('g-score-you').textContent = '0';
+      document.getElementById('g-score-ai').textContent = '0';
+      if (gameMode === 'match3v3') {
+        players = [{ x: 240, y: 230 }, { x: 160, y: 120 }, { x: 160, y: 340 }];
+        aiPlayers = [{ x: 600, y: 230 }, { x: 680, y: 120 }, { x: 680, y: 340 }];
+        activeIdx = 0;
+        ball = { x: 420, y: 230, vx: 0, vy: 0, fire: false };
+        document.getElementById('arena-hud-mid').textContent = '90s';
+        document.getElementById('g-status-text').textContent = 'Đấu 3v3 — Ghi bàn vào khung thành phải!';
+      } else if (gameMode === 'freekick') {
+        resetFreeKickBall();
+        document.getElementById('arena-hud-mid').textContent = 'Đá Phạt';
+        document.getElementById('g-status-text').textContent = 'Chỉnh độ xoáy và nhấp vào khung thành!';
+      } else {
+        penState = { turn: 'shoot', round: 1, wind: (Math.random() - 0.5) * 0.14, moving: false, bx: 420, by: 390, vx: 0, vy: 0, gkX: 420, gkTarget: 420 };
+        document.getElementById('arena-hud-mid').textContent = 'Lượt 1/5';
+        document.getElementById('pen-instruction').textContent = 'Lượt SÚT của bạn: Chạm vào góc khung thành!';
+        document.getElementById('pen-wind-badge').textContent = `💨 Gió: ${penState.wind > 0 ? 'Phải →' : '← Trái'}`;
+      }
+    }
+
+    function resetFreeKickBall() {
+      fkBall = { x: 420, y: 400, vx: 0, vy: 0, curve: 0, moving: false, gkX: 420, gkTarget: 420 };
+    }
+
+    document.getElementById('fk-curve-slider').addEventListener('input', e => {
+      const v = Number(e.target.value);
+      document.getElementById('fk-curve-val').textContent = (v > 0 ? '+' : '') + v;
+    });
+
+    function action3v3Pass() {
+      if (gameMode !== 'match3v3') return;
+      const p = players[activeIdx];
+      const next = (activeIdx + 1) % players.length;
+      if (Math.hypot(ball.x - p.x, ball.y - p.y) < 34) {
+        const ang = Math.atan2(players[next].y - p.y, players[next].x - p.x);
+        ball.vx = Math.cos(ang) * 9; ball.vy = Math.sin(ang) * 9; ball.fire = false;
+        playTone(320, 0.08);
+      }
+      activeIdx = next;
+    }
+
+    function action3v3Shoot(isSuper) {
+      if (gameMode !== 'match3v3') return;
+      const p = players[activeIdx];
+      if (Math.hypot(ball.x - p.x, ball.y - p.y) < 38) {
+        if (isSuper && superPower < 100) return;
+        const ang = Math.atan2(230 - p.y, 820 - p.x);
+        const spd = isSuper ? 16 : 11;
+        ball.vx = Math.cos(ang) * spd; ball.vy = Math.sin(ang) * spd;
+        ball.fire = isSuper;
+        if (isSuper) { superPower = 0; playTone(620, 0.2, 'sawtooth'); }
+        else playTone(260, 0.1);
+      }
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+      if (gameMode === 'freekick' && !fkBall.moving) {
+        const curve = Number(document.getElementById('fk-curve-slider').value) * 0.0045;
+        fkBall.vx = (cx - fkBall.x) / 26 - curve * 14;
+        fkBall.vy = (cy - fkBall.y) / 26;
+        fkBall.curve = curve;
+        fkBall.moving = true;
+        fkBall.gkTarget = 310 + Math.random() * 220;
+        playTone(280, 0.1);
+      } else if (gameMode === 'penalty' && !penState.moving) {
+        if (penState.turn === 'shoot') {
+          penState.vx = (cx - penState.bx) / 22;
+          penState.vy = (cy - penState.by) / 22;
+          penState.gkTarget = 290 + Math.random() * 260;
+          penState.moving = true;
+          playTone(300, 0.1);
+        } else {
+          // Player dives as GK
+          penState.gkTarget = Math.max(280, Math.min(560, cx));
+          const aiTargetX = 285 + Math.random() * 270;
+          penState.vx = (aiTargetX - penState.bx) / 22;
+          penState.vy = (115 - penState.by) / 22;
+          penState.moving = true;
+          playTone(240, 0.1);
+        }
+      }
+    });
+
+    function draw3v3() {
+      // Pitch
+      ctx.fillStyle = '#15803d'; ctx.fillRect(0, 0, 840, 460);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 3;
+      ctx.strokeRect(20, 20, 800, 420);
+      ctx.beginPath(); ctx.moveTo(420, 20); ctx.lineTo(420, 440); ctx.stroke();
+      ctx.beginPath(); ctx.arc(420, 230, 55, 0, Math.PI * 2); ctx.stroke();
+      // Goals
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(4, 165, 16, 130); ctx.fillRect(820, 165, 16, 130);
+
+      // Timer
+      if (Date.now() - gLastSec >= 1000 && gTimer > 0) {
+        gLastSec = Date.now(); gTimer--;
+        superPower = Math.min(100, superPower + 5);
+        document.getElementById('arena-hud-mid').textContent = gTimer + 's';
+        document.getElementById('super-shot-btn').textContent = `🔥 Siêu Sút (${superPower}%)`;
+        if (gTimer === 0) { gameStats.matches++; updateGameStatsUI(); document.getElementById('g-status-text').textContent = gScoreYou >= gScoreAI ? '🏆 Hết giờ! Bạn thắng!' : 'Hết giờ! Thử lại nhé!'; }
+      }
+
+      if (gTimer > 0) {
+        const p = players[activeIdx];
+        const spd = 4.2;
+        if (keys['ArrowUp'] || keys['KeyW']) p.y -= spd;
+        if (keys['ArrowDown'] || keys['KeyS']) p.y += spd;
+        if (keys['ArrowLeft'] || keys['KeyA']) p.x -= spd;
+        if (keys['ArrowRight'] || keys['KeyD']) p.x += spd;
+        p.x = Math.max(30, Math.min(810, p.x)); p.y = Math.max(30, Math.min(430, p.y));
+
+        // Teammate & AI movement
+        players.forEach((pl, i) => {
+          if (i !== activeIdx) {
+            pl.x += (ball.x - 90 - pl.x) * 0.02;
+            pl.y += ((i === 1 ? 130 : 330) - pl.y) * 0.03;
+          }
+          if (Math.hypot(ball.x - pl.x, ball.y - pl.y) < 22) {
+            const a = Math.atan2(ball.y - pl.y, ball.x - pl.x);
+            ball.vx = Math.cos(a) * 5.2; ball.vy = Math.sin(a) * 5.2; ball.fire = false;
+          }
+        });
+
+        aiPlayers.forEach((ai, i) => {
+          const tx = i === 0 ? ball.x : 740;
+          const ty = i === 0 ? ball.y : (i === 1 ? 140 : 320);
+          ai.x += Math.sign(tx - ai.x) * (i === 0 ? 2.5 : 1.8);
+          ai.y += Math.sign(ty - ai.y) * (i === 0 ? 2.5 : 1.8);
+          if (Math.hypot(ball.x - ai.x, ball.y - ai.y) < 22) {
+            const a = Math.atan2(230 - ai.y, 20 - ai.x);
+            ball.vx = Math.cos(a) * 7.5; ball.vy = Math.sin(a) * 7.5; ball.fire = false;
+          }
+        });
+
+        ball.x += ball.vx; ball.y += ball.vy;
+        ball.vx *= 0.965; ball.vy *= 0.965;
+        if (ball.y < 28 || ball.y > 432) ball.vy *= -0.8;
+        if (ball.x < 24 && ball.y > 165 && ball.y < 295) {
+          gScoreAI++; document.getElementById('g-score-ai').textContent = gScoreAI;
+          playTone(180, 0.25); ball = { x: 420, y: 230, vx: 0, vy: 0, fire: false };
+        } else if (ball.x > 816 && ball.y > 165 && ball.y < 295) {
+          gScoreYou++; gameStats.goals++; updateGameStatsUI();
+          document.getElementById('g-score-you').textContent = gScoreYou;
+          playTone(540, 0.25); ball = { x: 420, y: 230, vx: 0, vy: 0, fire: false };
+        } else if (ball.x < 28 || ball.x > 812) {
+          ball.vx *= -0.8;
+        }
+      }
+
+      // Draw Players
+      players.forEach((pl, i) => {
+        ctx.beginPath(); ctx.arc(pl.x, pl.y, 14, 0, Math.PI * 2);
+        ctx.fillStyle = i === activeIdx ? '#10b981' : '#34d399'; ctx.fill();
+        ctx.strokeStyle = i === activeIdx ? '#fef08a' : '#fff'; ctx.lineWidth = i === activeIdx ? 3 : 1.5; ctx.stroke();
+      });
+      aiPlayers.forEach(ai => {
+        ctx.beginPath(); ctx.arc(ai.x, ai.y, 14, 0, Math.PI * 2);
+        ctx.fillStyle = '#f43f5e'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      });
+      // Ball
+      if (ball.fire) { ctx.beginPath(); ctx.arc(ball.x, ball.y, 15, 0, Math.PI * 2); ctx.fillStyle = 'rgba(245,158,11,0.5)'; ctx.fill(); }
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, 9, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+    }
+
+    function drawGoalView(isPen) {
+      // Sky + Pitch
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 840, 180);
+      ctx.fillStyle = '#15803d'; ctx.fillRect(0, 180, 840, 280);
+      // Goal Frame
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6;
+      ctx.strokeRect(260, 70, 320, 130);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(260, 70, 320, 130);
+
+      if (!isPen) {
+        // Wall of 4 defenders
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(360 + i * 32, 235, 22, 54);
+        }
+        // GK
+        if (fkBall.moving) {
+          fkBall.gkX += (fkBall.gkTarget - fkBall.gkX) * 0.1;
+          fkBall.vx += fkBall.curve;
+          fkBall.x += fkBall.vx; fkBall.y += fkBall.vy;
+          // Hit wall
+          if (fkBall.y < 285 && fkBall.y > 235 && fkBall.x > 358 && fkBall.x < 482) {
+            fkBall.moving = false; playTone(160, 0.2);
+            document.getElementById('g-status-text').textContent = '💥 Trúng hàng rào! Tăng độ xoáy Curve nhé!';
+            setTimeout(resetFreeKickBall, 900);
+          } else if (fkBall.y <= 140) {
+            fkBall.moving = false;
+            const saved = Math.abs(fkBall.x - fkBall.gkX) < 38;
+            const inGoal = fkBall.x > 268 && fkBall.x < 572;
+            if (inGoal && !saved) {
+              gScoreYou++; gameStats.goals++; updateGameStatsUI();
+              document.getElementById('g-score-you').textContent = gScoreYou;
+              document.getElementById('g-status-text').textContent = '⚽ SIÊU PHẨM ĐÁ PHẠT!';
+              playTone(600, 0.25);
+            } else {
+              document.getElementById('g-status-text').textContent = saved ? '🧤 Thủ môn đã cản phá!' : '❌ Bóng đi ra ngoài!';
+              playTone(180, 0.2);
+            }
+            setTimeout(resetFreeKickBall, 1000);
+          }
+        }
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(fkBall.gkX - 18, 125, 36, 70);
+        ctx.beginPath(); ctx.arc(fkBall.x, fkBall.y, 11, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      } else {
+        // Penalty
+        if (penState.moving) {
+          penState.gkX += (penState.gkTarget - penState.gkX) * 0.14;
+          penState.vx += penState.wind;
+          penState.bx += penState.vx; penState.by += penState.vy;
+          if (penState.by <= 135) {
+            penState.moving = false;
+            const saved = Math.abs(penState.bx - penState.gkX) < 42;
+            const inGoal = penState.bx > 268 && penState.bx < 572;
+            if (penState.turn === 'shoot') {
+              if (inGoal && !saved) { gScoreYou++; gameStats.goals++; document.getElementById('g-status-text').textContent = '⚽ VÀO! Cú sút quá hiểm!'; playTone(580, 0.2); }
+              else { document.getElementById('g-status-text').textContent = saved ? '🧤 Thủ môn AI cản được!' : '❌ Sút ra ngoài!'; playTone(180, 0.2); }
+              penState.turn = 'save';
+              document.getElementById('pen-instruction').textContent = 'Lượt BẮT GÔN của bạn: Chạm vào hướng muốn đổ người!';
+            } else {
+              if (saved || !inGoal) { gameStats.saves++; document.getElementById('g-status-text').textContent = '🧤 XUẤT SẮC! Bạn đã cản phá!'; playTone(520, 0.2); }
+              else { gScoreAI++; document.getElementById('g-status-text').textContent = '⚽ AI đã ghi bàn!'; playTone(190, 0.2); }
+              penState.turn = 'shoot'; penState.round++;
+              document.getElementById('arena-hud-mid').textContent = `Lượt ${penState.round}/5`;
+              document.getElementById('pen-instruction').textContent = 'Lượt SÚT của bạn: Chạm vào góc khung thành!';
+            }
+            document.getElementById('g-score-you').textContent = gScoreYou;
+            document.getElementById('g-score-ai').textContent = gScoreAI;
+            updateGameStatsUI();
+            setTimeout(() => { penState.bx = 420; penState.by = 390; penState.gkX = 420; penState.wind = (Math.random() - 0.5) * 0.14; document.getElementById('pen-wind-badge').textContent = `💨 Gió: ${penState.wind > 0 ? 'Phải →' : '← Trái'}`; }, 850);
+          }
+        }
+        ctx.fillStyle = penState.turn === 'save' ? '#10b981' : '#f59e0b';
+        ctx.fillRect(penState.gkX - 20, 125, 40, 72);
+        ctx.beginPath(); ctx.arc(penState.bx, penState.by, 11, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      }
+    }
+
+    function arenaLoop() {
+      if (currentView === 'game') {
+        if (gameMode === 'match3v3') draw3v3();
+        else drawGoalView(gameMode === 'penalty');
+      }
+      requestAnimationFrame(arenaLoop);
+    }
+
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (currentView === 'game' && gameMode === 'match3v3') {
+        if (e.code === 'Space') { e.preventDefault(); action3v3Shoot(false); }
+        if (e.code === 'KeyX') action3v3Pass();
+        if (e.code === 'KeyE') action3v3Shoot(true);
+      }
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    /* ---------- 7. AI DỰ ĐOÁN (MONTE CARLO + GOLDEN BOOT + GEMINI) ---------- */
+    const AI_DB = {
+      epl: {
+        name: 'Ngoại hạng Anh 2026/27',
+        teams: [
+          { n: 'Arsenal', f: 92, sq: 90, sc: 84, xg: 91, note: 'Hàng thủ chắc chắn nhất giải & kiểm soát tuyến giữa vượt trội.' },
+          { n: 'Liverpool', f: 90, sq: 89, sc: 82, xg: 90, note: 'Chuyển trạng thái nhanh và bản lĩnh sân nhà Anfield.' },
+          { n: 'Man City', f: 84, sq: 94, sc: 86, xg: 92, note: 'Hỏa lực khủng khiếp của Haaland ở giai đoạn nước rút.' },
+          { n: 'Chelsea', f: 82, sq: 85, sc: 80, xg: 84, note: 'Đội hình trẻ bùng nổ xoay quanh Cole Palmer.' },
+          { n: 'Newcastle', f: 78, sq: 81, sc: 79, xg: 80, note: 'Thể lực sung mãn và sức ép tại St James\' Park.' },
+          { n: 'Aston Villa', f: 77, sq: 80, sc: 76, xg: 79, note: 'Chiến thuật kỷ luật của Unai Emery.' }
+        ],
+        scorers: [
+          ['Erling Haaland', 'Man City', 15, 0.94, 33, 46],
+          ['Bukayo Saka', 'Arsenal', 12, 0.68, 25, 19],
+          ['Mohamed Salah', 'Liverpool', 11, 0.72, 24, 16],
+          ['Cole Palmer', 'Chelsea', 10, 0.65, 22, 10],
+          ['Alexander Isak', 'Newcastle', 9, 0.66, 21, 9]
+        ]
+      },
+      laliga: {
+        name: 'La Liga 2026/27',
+        teams: [
+          { n: 'Barcelona', f: 94, sq: 92, sc: 85, xg: 94, note: 'Hàng công trẻ trung bùng nổ nhất châu Âu.' },
+          { n: 'Real Madrid', f: 88, sq: 95, sc: 84, xg: 91, note: 'Chiều sâu đội hình cùng bộ đôi Mbappé – Vinícius.' },
+          { n: 'Atletico Madrid', f: 85, sq: 85, sc: 82, xg: 83, note: 'Phòng ngự phản công sắc bén.' },
+          { n: 'Athletic Club', f: 79, sq: 78, sc: 78, xg: 78, note: 'Pressing cường độ cao.' },
+          { n: 'Villarreal', f: 76, sq: 77, sc: 77, xg: 79, note: 'Tấn công trực diện hiệu quả.' },
+          { n: 'Real Sociedad', f: 74, sq: 76, sc: 75, xg: 76, note: 'Kiểm soát bóng ổn định.' }
+        ],
+        scorers: [
+          ['Kylian Mbappé', 'Real Madrid', 14, 0.89, 31, 40],
+          ['Lamine Yamal', 'Barcelona', 15, 0.79, 29, 31],
+          ['R. Lewandowski', 'Barcelona', 13, 0.81, 26, 15],
+          ['Julián Álvarez', 'Atletico', 12, 0.69, 24, 9],
+          ['Vinícius Jr', 'Real Madrid', 10, 0.64, 21, 5]
+        ]
+      },
+      seriea: {
+        name: 'Serie A 2026/27',
+        teams: [
+          { n: 'Inter Milan', f: 91, sq: 91, sc: 85, xg: 90, note: 'Đội hình đồng đều nhất nước Ý.' },
+          { n: 'Atalanta', f: 88, sq: 84, sc: 82, xg: 89, note: 'Tấn công rực lửa.' },
+          { n: 'Napoli', f: 86, sq: 85, sc: 86, xg: 84, note: 'Kỷ luật chiến thuật cao.' },
+          { n: 'AC Milan', f: 82, sq: 84, sc: 80, xg: 83, note: 'Tốc độ bên hành lang cánh.' },
+          { n: 'Juventus', f: 80, sq: 83, sc: 81, xg: 80, note: 'Ít thủng lưới nhưng hay hòa.' },
+          { n: 'Lazio', f: 79, sq: 78, sc: 77, xg: 79, note: 'Phong độ ấn tượng.' }
+        ],
+        scorers: [
+          ['Lautaro Martínez', 'Inter Milan', 13, 0.79, 27, 42],
+          ['Mateo Retegui', 'Atalanta', 12, 0.76, 25, 29],
+          ['Rafael Leão', 'AC Milan', 10, 0.61, 21, 14],
+          ['Dušan Vlahović', 'Juventus', 9, 0.63, 20, 10],
+          ['Marcus Thuram', 'Inter Milan', 9, 0.59, 19, 5]
+        ]
+      },
+      bundesliga: {
+        name: 'Bundesliga 2026/27',
+        teams: [
+          { n: 'Bayern Munich', f: 93, sq: 94, sc: 86, xg: 95, note: 'Áp đảo về hỏa lực tấn công.' },
+          { n: 'Bayer Leverkusen', f: 87, sq: 88, sc: 83, xg: 88, note: 'Lối chơi mượt mà quanh Wirtz.' },
+          { n: 'Borussia Dortmund', f: 83, sq: 84, sc: 80, xg: 84, note: 'Mạnh mẽ trên sân nhà.' },
+          { n: 'RB Leipzig', f: 81, sq: 83, sc: 79, xg: 82, note: 'Pressing tầm cao.' },
+          { n: 'Frankfurt', f: 79, sq: 78, sc: 78, xg: 80, note: 'Phản công tốc độ.' },
+          { n: 'VfB Stuttgart', f: 77, sq: 77, sc: 76, xg: 78, note: 'Kiểm soát bóng tự tin.' }
+        ],
+        scorers: [
+          ['Harry Kane', 'Bayern Munich', 16, 0.96, 34, 58],
+          ['Serhou Guirassy', 'Dortmund', 12, 0.77, 25, 19],
+          ['Florian Wirtz', 'Leverkusen', 9, 0.55, 19, 10],
+          ['Jamal Musiala', 'Bayern Munich', 9, 0.58, 19, 8],
+          ['Loïs Openda', 'RB Leipzig', 8, 0.62, 18, 5]
+        ]
+      },
+      ligue1: {
+        name: 'Ligue 1 2026/27',
+        teams: [
+          { n: 'PSG', f: 93, sq: 94, sc: 88, xg: 93, note: 'Vượt trội về chất lượng đội hình.' },
+          { n: 'Marseille', f: 83, sq: 82, sc: 80, xg: 83, note: 'Tấn công phóng khoáng.' },
+          { n: 'Monaco', f: 82, sq: 82, sc: 79, xg: 82, note: 'Đội hình trẻ giàu thể lực.' },
+          { n: 'Lille', f: 80, sq: 79, sc: 78, xg: 80, note: 'Kỷ luật và bản lĩnh.' },
+          { n: 'Lyon', f: 78, sq: 79, sc: 77, xg: 79, note: 'Hồi sinh mạnh mẽ.' },
+          { n: 'Nice', f: 76, sq: 76, sc: 76, xg: 76, note: 'Phòng ngự chắc chắn.' }
+        ],
+        scorers: [
+          ['Bradley Barcola', 'PSG', 11, 0.74, 24, 36],
+          ['Ousmane Dembélé', 'PSG', 10, 0.69, 22, 26],
+          ['Mason Greenwood', 'Marseille', 10, 0.68, 22, 20],
+          ['Jonathan David', 'Lille', 10, 0.67, 21, 13],
+          ['A. Lacazette', 'Lyon', 8, 0.59, 18, 5]
+        ]
+      },
+      ucl: {
+        name: 'UEFA Champions League 2026/27',
+        teams: [
+          { n: 'Real Madrid', f: 90, sq: 95, sc: 84, xg: 91, note: 'DNA Champions League ở vòng knock-out.' },
+          { n: 'Barcelona', f: 93, sq: 92, sc: 85, xg: 93, note: 'Sức trẻ bùng nổ.' },
+          { n: 'Liverpool', f: 91, sq: 90, sc: 86, xg: 91, note: 'Sức mạnh khủng khiếp tại Anfield.' },
+          { n: 'Arsenal', f: 90, sq: 90, sc: 84, xg: 90, note: 'Cân bằng công thủ.' },
+          { n: 'Bayern Munich', f: 89, sq: 92, sc: 83, xg: 92, note: 'Hiệu suất ghi bàn hàng đầu.' },
+          { n: 'Inter Milan', f: 88, sq: 88, sc: 84, xg: 88, note: 'Sơ đồ 3-5-2 cực khó bị đánh bại.' }
+        ],
+        scorers: [
+          ['Erling Haaland', 'Man City', 6, 0.95, 12, 29],
+          ['Kylian Mbappé', 'Real Madrid', 6, 0.88, 12, 25],
+          ['Lamine Yamal', 'Barcelona', 7, 0.79, 11, 21],
+          ['Harry Kane', 'Bayern Munich', 6, 0.86, 11, 16],
+          ['Viktor Gyökeres', 'Sporting CP', 6, 0.82, 10, 9]
+        ]
+      },
+      euro2028: {
+        name: 'UEFA EURO 2028',
+        teams: [
+          { n: 'Tây Ban Nha 🇪🇸', f: 95, sq: 94, sc: 88, xg: 94, note: 'ĐKVĐ EURO 2024 & WC 2026.' },
+          { n: 'Anh 🏴󠁧󠁢󠁥󠁮󠁧󠁿', f: 90, sq: 93, sc: 92, xg: 90, note: 'Lợi thế chủ nhà Wembley.' },
+          { n: 'Pháp 🇫🇷', f: 89, sq: 94, sc: 86, xg: 91, note: 'Chiều sâu lực lượng bậc nhất.' },
+          { n: 'Đức 🇩🇪', f: 87, sq: 89, sc: 85, xg: 88, note: 'Bộ đôi Musiala – Wirtz.' },
+          { n: 'Bồ Đào Nha 🇵🇹', f: 85, sq: 88, sc: 84, xg: 86, note: 'Kỹ thuật giàu đột biến.' },
+          { n: 'Hà Lan 🇳🇱', f: 83, sq: 85, sc: 82, xg: 84, note: 'Hàng thủ chắc chắn.' }
+        ],
+        scorers: [
+          ['Kylian Mbappé', 'Pháp', 0, 0.88, 6, 30],
+          ['Lamine Yamal', 'Tây Ban Nha', 0, 0.78, 5, 25],
+          ['Harry Kane', 'Anh', 0, 0.81, 5, 19],
+          ['Jamal Musiala', 'Đức', 0, 0.69, 4, 15],
+          ['Bukayo Saka', 'Anh', 0, 0.66, 4, 11]
+        ]
+      },
+      wc2030: {
+        name: 'FIFA World Cup 2030',
+        teams: [
+          { n: 'Tây Ban Nha 🇪🇸', f: 95, sq: 95, sc: 92, xg: 94, note: 'Chủ nhà kiêm ĐKVĐ thế giới.' },
+          { n: 'Pháp 🇫🇷', f: 90, sq: 94, sc: 86, xg: 91, note: 'Ổn định ở các giải đấu lớn.' },
+          { n: 'Brazil 🇧🇷', f: 88, sq: 91, sc: 85, xg: 89, note: 'Khao khát trở lại ngai vàng.' },
+          { n: 'Anh 🏴󠁧󠁢󠁥󠁮󠁧󠁿', f: 88, sq: 91, sc: 86, xg: 89, note: 'Thế hệ vàng chín muồi.' },
+          { n: 'Argentina 🇦🇷', f: 87, sq: 88, sc: 86, xg: 87, note: 'Bản lĩnh nhà vô địch.' },
+          { n: 'Ma-rốc 🇲🇦', f: 84, sq: 83, sc: 90, xg: 83, note: 'Lợi thế đồng chủ nhà.' }
+        ],
+        scorers: [
+          ['Kylian Mbappé', 'Pháp', 0, 0.87, 7, 28],
+          ['Lamine Yamal', 'Tây Ban Nha', 0, 0.82, 7, 26],
+          ['Erling Haaland', 'Na Uy', 0, 0.94, 6, 20],
+          ['Vinícius Jr', 'Brazil', 0, 0.74, 6, 15],
+          ['Julián Álvarez', 'Argentina', 0, 0.71, 5, 11]
+        ]
+      }
+    };
+
+    let aiChart = null, lastAI = [];
+    function getAIW() {
+      return {
+        f: Number(document.getElementById('w-form').value),
+        sq: Number(document.getElementById('w-squad').value),
+        sc: Number(document.getElementById('w-sched').value),
+        xg: Number(document.getElementById('w-xg').value)
+      };
+    }
+    function resetAIWeights() {
+      document.getElementById('w-form').value = 75;
+      document.getElementById('w-squad').value = 80;
+      document.getElementById('w-sched').value = 65;
+      document.getElementById('w-xg').value = 85;
+      onAIWeightInput();
+    }
+    function onAIWeightInput() {
+      const w = getAIW();
+      document.getElementById('w-form-v').textContent = w.f + '%';
+      document.getElementById('w-squad-v').textContent = w.sq + '%';
+      document.getElementById('w-sched-v').textContent = w.sc + '%';
+      document.getElementById('w-xg-v').textContent = w.xg + '%';
+      renderAIView();
+    }
+
+    function renderAIView() {
+      const key = document.getElementById('ai-comp-select').value;
+      const comp = AI_DB[key];
+      const w = getAIW();
+      const raw = comp.teams.map(t => {
+        const s = (t.f * w.f + t.sq * w.sq + t.sc * w.sc + t.xg * w.xg) / Math.max(1, w.f + w.sq + w.sc + w.xg);
+        return { ...t, exp: Math.exp((s - 80) / 5.5) };
+      });
+      const sum = raw.reduce((a, b) => a + b.exp, 0);
+      lastAI = raw.map(t => ({ ...t, prob: Number(((t.exp / sum) * 100).toFixed(1)) })).sort((a, b) => b.prob - a.prob);
+
+      document.getElementById('ai-champ-list').innerHTML = lastAI.map((t, i) => `
+        <div class="p-3 rounded-xl t-elevated space-y-1.5">
+          <div class="flex justify-between text-xs sm:text-sm font-extrabold"><span>${i === 0 ? '👑' : '#' + (i + 1)} ${t.n}</span><span class="t-accent">${t.prob}%</span></div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full t-bg-accent" style="width:${Math.min(100, t.prob * 1.7)}%"></div></div>
+          <p class="text-[11px] t-muted">${t.note}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('ai-scorer-list').innerHTML = comp.scorers.map((s, i) => `
+        <div class="p-3 rounded-xl t-elevated flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full t-bg-accent-soft font-black text-xs flex items-center justify-center">${i + 1}</span>
+            <div>
+              <div class="font-extrabold text-xs sm:text-sm">${s[0]}</div>
+              <div class="text-[11px] t-muted">${s[1]} • Hiện tại: ${s[2]} bàn • xG/90: ${s[3]}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="font-black text-xs sm:text-sm text-amber-400">~${s[4]} bàn</div>
+            <div class="text-[11px] t-accent font-bold">${s[5]}% Giày Vàng</div>
+          </div>
+        </div>
+      `).join('');
+
+      // Safe Chart.js with HTML fallback
+      const cv = document.getElementById('ai-champ-canvas');
+      if (cv && typeof Chart !== 'undefined') {
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#10b981';
+        const muted = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#94a3b8';
+        if (aiChart) aiChart.destroy();
+        aiChart = new Chart(cv, {
+          type: 'bar',
+          data: { labels: lastAI.map(t => t.n), datasets: [{ data: lastAI.map(t => t.prob), backgroundColor: [accent, '#38bdf8', '#a855f7', '#f59e0b', '#f43f5e', '#64748b'], borderRadius: 8 }] },
+          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: muted, callback: v => v + '%' }, grid: { color: 'rgba(148,163,184,0.1)' } }, y: { ticks: { color: muted, font: { size: 11, weight: 'bold' } }, grid: { display: false } } } }
+        });
+      }
+    }
+
+    function runMonteCarloSim() {
+      const w = document.getElementById('ai-sim-wrap'), b = document.getElementById('ai-sim-bar'), p = document.getElementById('ai-sim-pct');
+      w.classList.remove('hidden'); let val = 0;
+      const iv = setInterval(() => {
+        val += 20; b.style.width = val + '%'; p.textContent = val + '%';
+        if (val >= 100) { clearInterval(iv); renderAIView(); setTimeout(() => w.classList.add('hidden'), 400); }
+      }, 55);
+    }
+
+    async function askAITactician(customQ) {
+      const box = document.getElementById('ai-answer-box');
+      const key = document.getElementById('ai-comp-select').value;
+      const comp = AI_DB[key];
+      const top1 = lastAI[0] || comp.teams[0], top2 = lastAI[1] || comp.teams[1], sc = comp.scorers[0];
+      const q = (customQ || `Phân tích cuộc đua vô địch và Vua phá lưới ${comp.name}`).trim();
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="font-bold text-purple-300">⏳ Đang phân tích dữ liệu xG & mô phỏng chiến thuật...</div>`;
+
+      const localFallback = `
+        <div class="font-black text-purple-300">🤖 Nhận Định Chuyên Sâu — ${comp.name}</div>
+        <p>• <strong>Ứng viên số 1:</strong> <strong>${top1.n} (${top1.prob}%)</strong> nhỉnh hơn <strong>${top2.n} (${top2.prob}%)</strong> nhờ lợi thế: ${top1.note}</p>
+        <p>• <strong>Chiếc Giày Vàng:</strong> <strong>${sc[0]} (${sc[1]})</strong> dẫn đầu với hiệu suất xG/90 đạt <strong>${sc[3]}</strong>, dự phóng chạm mốc ~<strong>${sc[4]} bàn</strong>.</p>
+        <p class="text-[11px] t-muted">Mẹo: Kéo các thanh trượt trọng số phía trên để kiểm chứng kịch bản thay đổi xác suất theo thời gian thực.</p>
+      `;
+
+      try {
+        const apiKey = "";
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Giải ${comp.name}. Top 2 AI: ${top1.n} (${top1.prob}%), ${top2.n} (${top2.prob}%). Top ghi bàn: ${sc[0]}. Câu hỏi: ${q}. Trả lời 3 ý ngắn gọn bằng tiếng Việt.` }] }]
+          })
+        });
+        if (!res.ok) throw new Error('fallback');
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (txt) { box.innerHTML = `<div class="font-black text-purple-300">✨ Phân Tích Từ Gemini AI — ${comp.name}</div><div class="whitespace-pre-line">${txt.replace(/\*\*/g, '')}</div>`; return; }
+      } catch (e) {}
+      box.innerHTML = localFallback;
+    }
+
+    /* ---------- 8. PHÒNG PHÂN TÍCH (DISGUISED 10 CHUYÊN HCM LAB) ---------- */
+    const LAB_FACTS = [
+      'Một cầu thủ chạy trung bình 10–12 km mỗi trận, trong đó khoảng 900m ở tốc độ nước rút trên 25 km/h.',
+      'Chỉ số xG (Expected Goals) của một quả phạt đền 11m tiêu chuẩn là 0.79 — nghĩa là trung bình 79% các cú sút 11m thành bàn.',
+      'Sơ đồ 4-3-3 hiện đại thường chuyển hóa thành 3-2-5 khi triển khai bóng để tối ưu hóa 5 hành lang tấn công.',
+      'Hiệu ứng Magnus giúp quả bóng xoáy lệch quỹ đạo tới 1.8m trong các cú đá phạt hàng rào ở cự ly 25m.'
+    ];
+    let labFactIdx = 0, showRealLabels = false;
+
+    const LAB_CATS = [
+      { id: 'all', fake: 'Tất cả Mô-đun', real: 'Tất cả môn' },
+      { id: 'math', fake: 'Hình học Sân cỏ', real: 'Toán Chuyên' },
+      { id: 'lit', fake: 'Đọc vị Chiến thuật', real: 'Ngữ Văn' },
+      { id: 'eng', fake: 'Bình luận Quốc tế', real: 'Tiếng Anh' },
+      { id: 'sci', fake: 'Quỹ đạo Bóng xoáy', real: 'KHTN / Vật lý' },
+      { id: 'cs', fake: 'Thuật toán Sơ đồ', real: 'Tin học / Logic' }
+    ];
+
+    const LAB_QUESTIONS = [
+      { c: 'math', q: 'Cho phương trình x² - 5x + 3 = 0 có hai nghiệm x₁, x₂. Giá trị của x₁² + x₂² bằng:', o: ['19', '25', '22', '16'], a: 0, e: 'Theo Vi-ét: x₁+x₂ = 5, x₁x₂ = 3 ⇒ x₁²+x₂² = (x₁+x₂)² - 2x₁x₂ = 25 - 6 = 19.' },
+      { c: 'math', q: 'Số dư khi chia 2²⁰²⁶ cho 3 là:', o: ['0', '1', '2', 'Không xác định'], a: 1, e: 'Vì 2 ≡ -1 (mod 3) nên 2²⁰²⁶ ≡ (-1)²⁰²⁶ = 1 (mod 3).' },
+      { c: 'math', q: 'Tam giác ABC vuông tại A, đường cao AH. Biết BH = 4, CH = 9. Độ dài AH là:', o: ['5', '6', '6.5', '13'], a: 1, e: 'Hệ thức lượng trong tam giác vuông: AH² = BH·CH = 4·9 = 36 ⇒ AH = 6.' },
+      { c: 'math', q: 'Giá trị nhỏ nhất của biểu thức P = x + 4/x với x > 0 là:', o: ['2', '4', '6', '8'], a: 1, e: 'Áp dụng BĐT Cô-si: x + 4/x ≥ 2√(x·4/x) = 4. Dấu "=" khi x = 2.' },
+      { c: 'math', q: 'Có bao nhiêu số nguyên dương n để (n + 5) chia hết cho (n + 1)?', o: ['1', '2', '3', '4'], a: 1, e: '(n+5)/(n+1) = 1 + 4/(n+1). Với n ≥ 1, n+1 ∈ {2, 4} ⇒ n ∈ {1, 3} (2 giá trị).' },
+      { c: 'lit', q: 'Trong "Truyện Kiều" của Nguyễn Du, biện pháp nghệ thuật nổi bật trong câu "Cỏ non xanh tận chân trời / Cành lê trắng điểm một vài bông hoa" là:', o: ['Nhân hóa & Điệp ngữ', 'Đảo ngữ & Chấm phá ước lệ', 'Nói quá & So sánh', 'Ẩn dụ chuyển đổi cảm giác'], a: 1, e: 'Động từ "điểm" đảo lên trước kết hợp bút pháp chấm phá cổ điển tạo bức tranh xuân sống động.' },
+      { c: 'lit', q: 'Tác phẩm "Lặng lẽ Sa Pa" của Nguyễn Thành Long ca ngợi vẻ đẹp của:', o: ['Người lính nơi chiến trường', 'Con người lao động thầm lặng cống hiến cho đất nước', 'Cảnh đẹp thiên nhiên miền biển', 'Tình cảm gia đình truyền thống'], a: 1, e: 'Nhân vật anh thanh niên làm công tác khí tượng tiêu biểu cho những con người cống hiến thầm lặng.' },
+      { c: 'lit', q: 'Thành phần biệt lập trong câu "Chắc chắn, đội bóng sẽ giành chiến thắng." là thành phần nào?', o: ['Cảm thán', 'Tình thái', 'Gọi - đáp', 'Phụ chú'], a: 1, e: 'Từ "Chắc chắn" thể hiện mức độ tin cậy của người nói ⇒ thành phần tình thái.' },
+      { c: 'lit', q: 'Bài thơ "Ánh trăng" của Nguyễn Duy gửi gắm thông điệp sâu sắc nhất về:', o: ['Vẻ đẹp thiên nhiên thành phố', 'Đạo lý "uống nước nhớ nguồn", thủy chung với quá khứ', 'Tình yêu đôi lứa', 'Sự phát triển của công nghiệp'], a: 1, e: 'Vầng trăng là biểu tượng cho quá khứ nghĩa tình, nhắc nhở con người không quên cội nguồn.' },
+      { c: 'lit', q: 'Trong câu "Mặt trời của bắp thì nằm trên đồi / Mặt trời của mẹ, em nằm trên lưng", hình ảnh "mặt trời của mẹ" sử dụng phép tu từ:', o: ['Hoán dụ', 'Ẩn dụ', 'So sánh', 'Điệp từ'], a: 1, e: 'Ẩn dụ ví em bé là nguồn sáng, nguồn sống và niềm hạnh phúc của người mẹ.' },
+      { c: 'eng', q: 'Choose the best option: Had I known about the traffic jam, I _____ earlier.', o: ['would leave', 'would have left', 'left', 'will leave'], a: 1, e: 'Đảo ngữ câu điều kiện loại 3: Had + S + V3/ed, S + would have + V3/ed.' },
+      { c: 'eng', q: 'The committee decided to _____ the match until next weekend due to heavy rain.', o: ['put off', 'put out', 'take off', 'give up'], a: 0, e: '"put off" = postpone (trì hoãn).' },
+      { c: 'eng', q: 'Not only _____ the match, but they also broke the scoring record.', o: ['they won', 'did they win', 'won they', 'they did win'], a: 1, e: 'Cấu trúc đảo ngữ với "Not only" ở đầu câu: Not only + trợ động từ + S + V.' },
+      { c: 'eng', q: 'She is widely regarded _____ one of the most brilliant students in Ho Chi Minh City.', o: ['like', 'as', 'for', 'with'], a: 1, e: 'Cụm cố định: be regarded as (được xem là).' },
+      { c: 'eng', q: 'Find the synonym of "METICULOUS":', o: ['Careless', 'Thorough and careful', 'Extremely fast', 'Uncertain'], a: 1, e: '"Meticulous" nghĩa là tỉ mỉ, cẩn thận đến từng chi tiết (= thorough and careful).' },
+      { c: 'sci', q: 'Hai điện trở R₁ = 6Ω và R₂ = 3Ω mắc song song. Điện trở tương đương của đoạn mạch là:', o: ['9 Ω', '4.5 Ω', '2 Ω', '1.5 Ω'], a: 2, e: 'R_tđ = (R₁·R₂)/(R₁+R₂) = (6·3)/(6+3) = 2 Ω.' },
+      { c: 'sci', q: 'Một vật có khối lượng 2 kg rơi tự do từ độ cao 20 m (g = 10 m/s²). Thế năng ban đầu của vật là:', o: ['40 J', '200 J', '400 J', '800 J'], a: 2, e: 'W_t = m·g·h = 2 · 10 · 20 = 400 J.' },
+      { c: 'sci', q: 'Kim loại nào sau đây tác dụng được với dung dịch HCl loãng giải phóng khí H₂?', o: ['Cu', 'Ag', 'Zn', 'Au'], a: 2, e: 'Zn đứng trước H trong dãy hoạt động hóa học nên phản ứng với HCl tạo ZnCl₂ + H₂.' },
+      { c: 'sci', q: 'Hiện tượng quả bóng bay cong khi sút xoáy trong không khí liên quan trực tiếp đến:', o: ['Hiệu ứng Magnus & định luật Bernoulli', 'Định luật Ohm', 'Hiện tượng khúc xạ ánh sáng', 'Lực từ trường'], a: 0, e: 'Sự chênh lệch vận tốc không khí hai bên bóng tạo chênh lệch áp suất (hiệu ứng Magnus).' },
+      { c: 'sci', q: 'Trong tế bào người bình thường, bộ nhiễm sắc thể lưỡng bội 2n bằng:', o: ['23', '44', '46', '48'], a: 2, e: 'Người bình thường có 2n = 46 nhiễm sắc thể (23 cặp).' },
+      { c: 'cs', q: 'Độ phức tạp thời gian trung bình của thuật toán Tìm kiếm nhị phân (Binary Search) trên mảng đã sắp xếp n phần tử là:', o: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'], a: 1, e: 'Mỗi bước chia đôi không gian tìm kiếm ⇒ O(log₂ n).' },
+      { c: 'cs', q: 'Giá trị thập phân của số nhị phân (10110)₂ là:', o: ['20', '22', '24', '26'], a: 1, e: '1·16 + 0·8 + 1·4 + 1·2 + 0·1 = 22.' },
+      { c: 'cs', q: 'Cấu trúc dữ liệu nào hoạt động theo nguyên tắc LIFO (Vào sau, Ra trước)?', o: ['Queue (Hàng đợi)', 'Stack (Ngăn xếp)', 'Linked List', 'Binary Tree'], a: 1, e: 'Stack (Ngăn xếp) tuân theo nguyên tắc Last In, First Out (LIFO).' },
+      { c: 'cs', q: 'Trong một giải đấu vòng tròn 1 lượt gồm 8 đội bóng, tổng số trận đấu là:', o: ['16', '28', '56', '64'], a: 1, e: 'Số trận = C(8, 2) = 8·7 / 2 = 28 trận.' },
+      { c: 'cs', q: 'Cho dãy số: 2, 6, 12, 20, 30, ... Số hạng tiếp theo là:', o: ['40', '42', '44', '48'], a: 1, e: 'Quy luật n(n+1): 1·2, 2·3, 3·4, 4·5, 5·6 ⇒ tiếp theo là 6·7 = 42.' }
+    ];
+
+    let labCat = 'all', labIdx = 0, labStreak = 0, labXP = safeGet('pitch247_lab_xp', 0), labAnswered = false, labTime = 45;
+
+    function getFilteredLabQs() {
+      return labCat === 'all' ? LAB_QUESTIONS : LAB_QUESTIONS.filter(x => x.c === labCat);
+    }
+    function nextLabFact() {
+      labFactIdx = (labFactIdx + 1) % LAB_FACTS.length;
+      document.getElementById('lab-fact-text').textContent = LAB_FACTS[labFactIdx];
+    }
+    function toggleLabLabels() {
+      showRealLabels = !showRealLabels;
+      document.getElementById('lab-module-title').textContent = showRealLabels
+        ? '🎓 Luyện Thi Tuyển Sinh 10 Chuyên TP.HCM (PTNK • LHP • TĐN)'
+        : '🧩 Bài Tập Mô Phỏng Tư Duy Chiến Thuật';
+      renderLabView();
+    }
+    function triggerPanicMode() {
+      document.getElementById('lab-main-view').classList.add('hidden');
+      document.getElementById('lab-panic-view').classList.remove('hidden');
+    }
+    function exitPanicMode() {
+      document.getElementById('lab-panic-view').classList.add('hidden');
+      document.getElementById('lab-main-view').classList.remove('hidden');
+    }
+
+    function renderLabView() {
+      document.getElementById('lab-fact-text').textContent = LAB_FACTS[labFactIdx];
+      document.getElementById('lab-xp').textContent = labXP;
+      document.getElementById('lab-streak').textContent = labStreak;
+
+      document.getElementById('lab-cat-pills').innerHTML = LAB_CATS.map(c => `
+        <button onclick="labCat='${c.id}';labIdx=0;labAnswered=false;labTime=45;renderLabView()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${labCat === c.id ? 't-bg-accent' : 't-elevated'}">
+          ${showRealLabels ? c.real : c.fake}
+        </button>
+      `).join('');
+
+      const list = getFilteredLabQs();
+      if (labIdx >= list.length) labIdx = 0;
+      const item = list[labIdx];
+      const catObj = LAB_CATS.find(x => x.id === item.c);
+      document.getElementById('lab-q-badge').textContent = showRealLabels ? catObj.real : catObj.fake;
+      document.getElementById('lab-q-index').textContent = `Câu ${labIdx + 1} / ${list.length}`;
+      document.getElementById('lab-q-text').textContent = item.q;
+      document.getElementById('lab-q-explain').classList.add('hidden');
+      document.getElementById('lab-q-options').innerHTML = item.o.map((opt, idx) => `
+        <button onclick="answerLabQ(${idx})" id="lab-opt-${idx}" class="p-3 rounded-xl t-card text-left text-xs sm:text-sm font-semibold hover:t-border-accent transition-all">
+          <span class="font-black t-accent mr-1.5">${String.fromCharCode(65 + idx)}.</span>${opt}
+        </button>
+      `).join('');
+    }
+
+    function answerLabQ(idx) {
+      if (labAnswered) return;
+      labAnswered = true;
+      const item = getFilteredLabQs()[labIdx];
+      const ok = idx === item.a;
+      if (ok) { labStreak++; labXP += 20 + labStreak * 5; playTone(560, 0.15); }
+      else { labStreak = 0; playTone(180, 0.2); }
+      safeSet('pitch247_lab_xp', labXP);
+      document.getElementById('lab-xp').textContent = labXP;
+      document.getElementById('lab-streak').textContent = labStreak;
+
+      item.o.forEach((_, i) => {
+        const b = document.getElementById('lab-opt-' + i);
+        if (i === item.a) b.classList.add('bg-emerald-600/30', 'border-emerald-400');
+        else if (i === idx && !ok) b.classList.add('bg-rose-600/30', 'border-rose-400');
+      });
+      const exp = document.getElementById('lab-q-explain');
+      exp.innerHTML = `<strong class="${ok ? 'text-emerald-400' : 'text-rose-400'}">${ok ? '✅ Chính xác!' : '❌ Chưa chính xác.'}</strong> ${item.e}`;
+      exp.classList.remove('hidden');
+    }
+    function nextLabQ() { const l = getFilteredLabQs(); labIdx = (labIdx + 1) % l.length; labAnswered = false; labTime = 45; renderLabView(); }
+    function prevLabQ() { const l = getFilteredLabQs(); labIdx = (labIdx - 1 + l.length) % l.length; labAnswered = false; labTime = 45; renderLabView(); }
+
+    /* ---------- 9. VISITOR TRACKING, ENGAGEMENT SCORE & 5-STAR FEEDBACK ---------- */
+    let analytics = safeGet('pitch247_analytics_v2', {
+      visits: 0, totalSec: 0, actions: 0,
+      views: { home: 0, leagues: 0, fixtures: 0, tournaments: 0, game: 0, ai: 0, lab: 0 },
+      reviews: [
+        { name: 'Minh Khang', stars: 5, text: 'Giao diện Dark Stadium cực đẹp, AI dự đoán Monte Carlo rất thú vị!' },
+        { name: 'Tuấn Anh', stars: 5, text: 'Đủ cả BXH 5 giải lớn lẫn V-League, game 3v3 chơi mượt.' }
+      ]
+    });
+    analytics.visits++;
+    let sessSec = 0, pickStars = 5, anaChart = null;
+
+    function fmtTime(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+
+    function getEngMetrics() {
+      const exp = Object.values(analytics.views).filter(v => v > 0).length;
+      const avg = analytics.reviews.reduce((a, b) => a + b.stars, 0) / Math.max(1, analytics.reviews.length);
+      const score = Math.min(100,
+        Math.min(30, Math.floor((analytics.totalSec + sessSec) / 10)) +
+        Math.min(30, analytics.actions * 2) +
+        Math.round((exp / 7) * 25) +
+        Math.round((avg / 5) * 15)
+      );
+      const label = score >= 85 ? 'Cực kỳ lôi cuốn 🔥' : score >= 65 ? 'Rất thu hút ⭐' : score >= 45 ? 'Hấp dẫn 👍' : score >= 25 ? 'Khá quan tâm' : 'Mới ghé thăm';
+      return { score, label, avg: avg.toFixed(1) };
+    }
+
+    function updateAnalyticsUI() {
+      const { score, label, avg } = getEngMetrics();
+      const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      set('hdr-eng-badge', score); set('sb-visits', analytics.visits); set('sb-time', fmtTime(sessSec));
+      set('sb-actions', analytics.actions); set('sb-eng-score', score); set('sb-eng-label', label);
+      set('m-visits', analytics.visits); set('m-sess-time', fmtTime(sessSec));
+      set('m-tot-time', fmtTime(analytics.totalSec + sessSec)); set('m-actions', analytics.actions);
+      set('m-eng-score', score); set('m-eng-rank', label);
+      set('rating-avg-txt', `${avg} ★ (${analytics.reviews.length} đánh giá)`);
+      const ring = document.getElementById('eng-gauge-ring');
+      if (ring) ring.style.strokeDashoffset = 314 - (314 * score) / 100;
+    }
+
+    function renderAnalyticsChart() {
+      const cv = document.getElementById('analytics-bar-canvas');
+      if (!cv || typeof Chart === 'undefined') return;
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#10b981';
+      const muted = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#94a3b8';
+      const labels = ['Trang chủ', 'BXH', 'Lịch đấu', 'EURO/WC', 'Game', 'AI', 'Phân tích'];
+      const vals = ['home', 'leagues', 'fixtures', 'tournaments', 'game', 'ai', 'lab'].map(k => analytics.views[k] || 0);
+      if (anaChart) anaChart.destroy();
+      anaChart = new Chart(cv, {
+        type: 'bar',
+        data: { labels, datasets: [{ data: vals, backgroundColor: accent + 'cc', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: muted, stepSize: 1 }, grid: { color: 'rgba(148,163,184,0.1)' } }, x: { ticks: { color: muted, font: { size: 10 } }, grid: { display: false } } } }
+      });
+    }
+
+    function renderStarPicker() {
+      document.getElementById('star-picker').innerHTML = [1, 2, 3, 4, 5].map(n =>
+        `<span onclick="pickStars=${n};renderStarPicker()" class="${n <= pickStars ? 'text-amber-400' : 'text-slate-600'}">★</span>`
+      ).join('');
+    }
+    function renderReviews() {
+      document.getElementById('fb-list').innerHTML = analytics.reviews.slice(0, 8).map(r => `
+        <div class="p-2.5 rounded-lg t-card"><div class="flex justify-between font-bold"><span>${r.name}</span><span class="text-amber-400">${'★'.repeat(r.stars)}</span></div><p class="t-muted mt-0.5">${r.text}</p></div>
+      `).join('');
+    }
+    function submitFeedback() {
+      const name = document.getElementById('fb-name').value.trim() || 'Người hâm mộ';
+      const text = document.getElementById('fb-text').value.trim();
+      if (!text) return;
+      analytics.reviews.unshift({ name, stars: pickStars, text });
+      document.getElementById('fb-text').value = '';
+      safeSet('pitch247_analytics_v2', analytics);
+      renderReviews(); updateAnalyticsUI();
+    }
+    function openAnalyticsModal() {
+      document.getElementById('analytics-modal').classList.remove('hidden');
+      renderStarPicker(); renderReviews(); updateAnalyticsUI();
+      setTimeout(renderAnalyticsChart, 60);
+    }
+    document.getElementById('open-analytics-btn').addEventListener('click', openAnalyticsModal);
+
+    function copyShareLink() {
+      const ta = document.createElement('textarea');
+      ta.value = window.location.href;
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      const ok = document.getElementById('copy-ok');
+      ok.classList.remove('hidden'); setTimeout(() => ok.classList.add('hidden'), 2000);
+    }
+
+    /* ---------- 10. NAVIGATION, SECRET TRIGGERS & TIMERS ---------- */
+    let currentView = 'home', logoClicks = 0, logoTimer = null;
+
+    function switchView(v) {
+      currentView = v;
+      ['home', 'leagues', 'fixtures', 'tournaments', 'game', 'ai', 'lab'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== v);
+      });
+      document.querySelectorAll('.nav-btn, .nav-btn-m').forEach(b => {
+        const active = b.dataset.view === v;
+        b.className = b.classList.contains('nav-btn')
+          ? `nav-btn px-3 py-2 rounded-xl text-xs font-bold transition-all ${active ? 't-bg-accent-soft' : 't-muted hover:opacity-80'}`
+          : `nav-btn-m px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${active ? 't-bg-accent-soft' : 't-muted'}`;
+      });
+      if (analytics.views[v] !== undefined) analytics.views[v]++;
+      analytics.actions++;
+      safeSet('pitch247_analytics_v2', analytics);
+      updateAnalyticsUI();
+      if (v === 'leagues') renderLeaguesView();
+      if (v === 'fixtures') renderFixturesView();
+      if (v === 'ai') renderAIView();
+      if (v === 'lab') renderLabView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn, .nav-btn-m').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+    // Secret Trigger 1: 5 clicks on Logo
+    document.getElementById('brand-logo-btn').addEventListener('click', () => {
+      logoClicks++; clearTimeout(logoTimer);
+      logoTimer = setTimeout(() => { logoClicks = 0; }, 1600);
+      if (logoClicks >= 5) { logoClicks = 0; switchView('lab'); }
+      else if (logoClicks === 1) switchView('home');
+    });
+
+    // Secret Trigger 2: Search input '10chuyen' or 'lhp10'
+    document.getElementById('global-search').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const val = e.target.value.trim().toLowerCase();
+        if (val === '10chuyen' || val === 'lhp10') { e.target.value = ''; switchView('lab'); }
+        else if (val) {
+          switchView('leagues');
+          document.getElementById('club-filter-input').value = val;
+          renderStandingsTable();
+        }
+      }
+    });
+
+    // Secret Trigger 3: Ctrl+Shift+H & ESC Panic
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'h') { e.preventDefault(); switchView('lab'); }
+      if (e.key === 'Escape') {
+        ['theme-modal', 'manage-leagues-modal', 'match-center-modal', 'news-modal', 'analytics-modal'].forEach(closeModal);
+        if (currentView === 'lab') triggerPanicMode();
+      }
+    });
+
+    // Track clicks
+    document.addEventListener('click', e => {
+      if (e.target.closest('button')) { analytics.actions++; updateAnalyticsUI(); }
+    });
+
+    // 1-second global ticker
+    setInterval(() => {
+      sessSec++;
+      if (sessSec % 5 === 0) { analytics.totalSec += 5; safeSet('pitch247_analytics_v2', analytics); }
+      updateAnalyticsUI();
+      updateCountdowns();
+      if (currentView === 'lab' && !labAnswered && labTime > 0) {
+        labTime--;
+        const t = document.getElementById('lab-timer');
+        if (t) t.textContent = labTime;
+      }
+    }, 1000);
+
+    /* ---------- 11. BOOTSTRAP ---------- */
+    window.onload = function () {
+      applyTheme();
+      renderHome();
+      renderTournaments();
+      updateCountdowns();
+      updateGameStatsUI();
+      setGameMode('match3v3');
+      switchView('home');
+      arenaLoop();
+    };
+  </script>
+</body>
+</html>
